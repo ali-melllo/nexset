@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+:root {
+  --brand: #1f5fd1;
+  --bg: #f8f4ec;
+  --surface: #ffffff;
+  --ink: #1b1b20;
+  --mute: #6c6c78;
+  --line: #e6dfd2;
+  --court: #efd3a2;
+  --courtline: #ffffff;
+  --free: #e2d9c8
+}
+
+.light {
+  --brand: #1f5fd1;
+  --bg: #f8f4ec;
+  --surface: #ffffff;
+  --ink: #1b1b20;
+  --mute: #6c6c78;
+  --line: #e6dfd2;
+  --court: #efd3a2;
+  --courtline: #ffffff;
+  --free: #e2d9c8
+}
+
+.dark {
+  --brand: #4a86f2;
+  --bg: #0d0d10;
+  --surface: #17171c;
+  --ink: #f3f0e8;
+  --mute: #9b9ba8;
+  --line: #2a2a33;
+  --court: #252a33;
+  --courtline: #c7cad4;
+  --free: #14151a
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-volt: #475569;
+  --color-gold: #ffd21f;
+  --color-ok: #22c55e
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+svg text {
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink)
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px
+}
+
+.rv {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1)
+}
+
+.rv.in {
+  opacity: 1;
+  transform: none
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .rv {
+    opacity: 1;
+    transform: none;
+    transition: none
+  }
+
+  * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important
+  }
+}
+
+@theme {
+  --animate-loader: borealisBar 1s linear infinite;
+
+  @keyframes borealisBar {
+    0% {
+      left: 0%;
+      right: 100%;
+      width: 0%;
+    }
+
+    10% {
+      left: 0%;
+      right: 75%;
+      width: 25%;
+    }
+
+    90% {
+      right: 0%;
+      left: 75%;
+      width: 32%;
+    }
+
+    100% {
+      left: 100%;
+      right: 0%;
+      width: 0%;
+    }
+  }
+
+
+  --animate-shimmer: shimmer 1s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Leaflet map: pins and popups */
+.vc-pin span{display:grid;place-items:center;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f5b800;border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.vc-pin span i{transform:rotate(45deg);font-style:normal;font-size:18px}
+.vc-popup .leaflet-popup-content-wrapper{padding:0;overflow:hidden;border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.vc-popup .leaflet-popup-content{margin:0;width:250px!important;font-family:inherit}
+.vc-popup .leaflet-popup-tip{background:var(--surface)}
+.vc-pop img{display:block;width:100%;height:116px;object-fit:cover}
+.vc-pop-body{padding:12px 14px 14px}
+.vc-pop-title{font-weight:700;font-size:15px;line-height:1.2}
+.vc-pop-sub{font-size:11px;color:var(--mute);margin-top:2px}
+.vc-pop p{margin:8px 0;font-size:12px;line-height:1.45;color:var(--mute)}
+.vc-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.vc-chips span{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:99px;background:#1f5fd1;color:#fff}
+.vc-chips span.alt{background:var(--line);color:var(--ink)}
+.vc-nav{display:block;margin-top:10px;text-align:center;padding:10px;border-radius:14px;background:#f5b800;color:#000!important;font-weight:700;font-size:12.5px;text-decoration:none}
+.leaflet-container{font-family:inherit}
+.vc-pin{position:relative}
+.vc-pin b{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#1f5fd1;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;z-index:2}
+.vc-pop .vc-acts{display:flex;gap:6px;margin-top:10px}
+.vc-pop .vc-acts a,.vc-pop .vc-acts button{flex:1;text-align:center;padding:9px 4px;border-radius:12px;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink)!important;text-decoration:none;cursor:pointer}
+.vc-pop .vc-acts .go{background:#f5b800;color:#000!important;border-color:#f5b800}
+.vc-pop .vc-acts .mk{background:#1f5fd1;color:#fff!important;border-color:#1f5fd1}
