@@ -32,8 +32,8 @@ export default function BottomNav() {
           : "py-2"
       }`}
     >
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
-        {NAV.map((n) => {
+      <div className="grid items-center" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
+        {NAV.map((n , i) => {
           const { href, label, Icon } = n;
           const on = isActive(path, n);
           return (
@@ -41,8 +41,8 @@ export default function BottomNav() {
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 text-[10px] font-medium ${
-                pwa ? "py-3" : "py-2.5"
+              className={`relative ${i === 2  ? "scale-105 -mt-1" : ""} flex flex-col items-center gap-0.5 text-[10px] font-medium ${
+                pwa ? "py-1.5" : "py-1"
               }`}
             >
               {on && (

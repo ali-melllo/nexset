@@ -18,7 +18,7 @@ export default function RegionGate({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => { void check(); }, [check]);
   if (state === "ok") return <>{children}</>;
-  if (state === "checking") return <div className="grid min-h-dvh place-items-center"><motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}><BallMark size={56} /></motion.div></div>;
+  if (state === "checking") return <div className="grid min-h-dvh place-items-center animate-bounce"><motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}><BallMark size={56} /></motion.div></div>;
   return (
     <div className="grid min-h-dvh place-items-center bg-bg p-5">
       <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-xl">
