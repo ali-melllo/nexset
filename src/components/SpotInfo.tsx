@@ -17,7 +17,10 @@ export const spotChips = (s: Pick<SpotLike, "environment" | "price_toman" | "sur
 
 // Everything about a spot, with its map. Used by the spot page and by the game page (a game happens at a spot).
 export default function SpotInfo({ spot }: { spot: SpotLike }) {
-  const pins = useMemo<Pin[]>(() => [{ id: spot.id, lat: spot.lat, lng: spot.lng, title: spot.name }], [spot.id, spot.lat, spot.lng, spot.name]);
+  const pins = useMemo<Pin[]>(() => [{
+    id: spot.id, lat: spot.lat, lng: spot.lng, title: spot.name,
+    html: ""
+  }], [spot.id, spot.lat, spot.lng, spot.name]);
   return (
     <div className="space-y-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -316,7 +316,7 @@ function Spots() {
       {/* Bookings sheet */}
       {bookings && (
         <div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-3"
+          className="fixed inset-0 z-70 flex items-end justify-center bg-black/60 p-3"
           onClick={() => setBookings(false)}
         >
           <div
