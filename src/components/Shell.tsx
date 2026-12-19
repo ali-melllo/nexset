@@ -14,6 +14,7 @@ import UserMenu from "@/components/UserMenu";
 import { ChatProvider } from "@/components/Chat";
 import RegionGate from "@/components/RegionGate";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 const SEL = "main :is(h1,h2,p,section,li,article,[data-reveal])";
 
@@ -71,7 +72,7 @@ function Inner({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex items-center gap-2"><span className="md:hidden"><UserMenu /></span>{<span className="md:hidden">{themeBtn}</span>}</div>
       </header>
-      <main className="px-4 pb-28 pt-4 md:ml-60 md:px-8 md:pb-10">
+      <main className={cn(path === "/" && "px-0! pt-0!", "px-4 pb-28 pt-4 md:ml-60 md:px-8 md:pb-10")}>
         {error && <p role="alert" className="mb-3 rounded-xl bg-gold/25 p-3 text-sm">{error}</p>}
         {children}
       </main>

@@ -9,6 +9,7 @@ import { BRAND } from "@/config/brand";
 import ThemeColorSync from "@/components/ThemeColorSync";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
+
 export const metadata: Metadata = {
   title: BRAND.name, description: BRAND.tagline, applicationName: BRAND.name,
   appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" },
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${poppins.className} dark`}>
-      <body>
+      <body className="overflow-hidden">
         <ThemeColorSync />
         <NavProgress />
         <Shell>{children}</Shell>
