@@ -82,6 +82,10 @@ body {
   transform: none
 }
 
+.dark .leaflet-tile-pane {
+  filter: brightness(0.6);
+}
+
 @media (prefers-reduced-motion:reduce) {
   .rv {
     opacity: 1;

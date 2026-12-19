@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${poppins.className} dark`}>
-      <body className="overflow-hidden">
+      <body className="overflow-x-hidden">
         <ThemeColorSync />
         <NavProgress />
         <Shell>{children}</Shell>

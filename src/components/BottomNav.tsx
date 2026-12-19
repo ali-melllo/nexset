@@ -48,7 +48,7 @@ export default function BottomNav() {
               {on && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-x-1.5 inset-y-1 rounded-xl bg-brand/15"
+                  className="absolute inset-x-1.5 -inset-y-0.5 rounded-xl bg-brand/15"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}

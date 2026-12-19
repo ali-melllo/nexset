@@ -1,17 +1,24 @@
 "use client";
 import Image from "next/image";
-import HomeLive from "@/components/HomeLive";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Check, Clock, MapPin, Users } from "lucide-react";
 import { ChatButton } from "@/components/Chat";
+import Skeleton from "@/components/Skeleton";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { BRAND } from "@/config/brand";
-import { useEffect, useState } from "react";
+import { useQuery, withDb } from "@/lib/data";
+import { FORMATS } from "@/lib/formats";
+import { entryLabel, rpc, useLive, when, type GameCard } from "@/lib/games";
 import { cn } from "@/lib/utils";
+import HeroStack from "@/components/HeroStack";
 
 function useIsPWA() {
   const [pwa, setPwa] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(display-mode: standalone)");
-    const check = () =>
-      setPwa(mq.matches || (window.navigator as any).standalone === true);
+    const check = () => setPwa(mq.matches || (window.navigator as any).standalone === true); // eslint-disable-line @typescript-eslint/no-explicit-any
     check();
     mq.addEventListener?.("change", check);
     return () => mq.removeEventListener?.("change", check);
@@ -19,47 +26,139 @@ function useIsPWA() {
   return pwa;
 }
 
+// const photo = (g: GameCard) => g.image_url ?? artUri(g.spot_id);
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// One game: photo, details, Join and Details. Glass card so the big photo behind stays visible.
+function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; active: boolean; joining: boolean; joined: boolean; msg: string | null; onJoin: () => void }) {
+  const full = g.players_count >= g.max_players, pct = Math.min(100, Math.round((g.players_count / g.max_players) * 100));
+  return (
+    <article className={cn("rounded-3xl border border-line/60 bg-surface/70 p-3 shadow-xl backdrop-blur-xl transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
+      <div className="flex gap-3">
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-2xl md:size-20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* <img src={photo(g)} alt="" className="size-full object-cover" loading="lazy" /> */}
+          <span className="absolute left-1 top-1 rounded-full bg-gold px-1.5 py-0.5 text-[9px] font-bold text-black">{FORMATS[g.format].label}</span>
+          {g.status === "live" && <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="size-1 animate-pulse rounded-full bg-white" />LIVE</span>}
+        </Link>
+        <div className="min-w-0 flex-1">
+          <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="block truncate text-sm font-semibold leading-tight">{g.title || g.spot_name}</Link>
+          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-mute"><MapPin size={11} className="shrink-0" />{g.spot_name} · {g.spot_area}</p>
+          <p className="mt-1 flex items-center gap-1 text-[11px]"><Clock size={11} className="shrink-0 text-mute" />{when(g.starts_at)}</p>
+          <p className="mt-1 truncate text-[10px] font-medium text-mute">{g.environment === "indoor" ? "Indoor" : "Outdoor"} · {entryLabel(g.price_toman)}</p>
+        </div>
+      </div>
+      <div className="mt-2.5 flex items-center gap-2">
+        <Users size={13} className="shrink-0 text-mute" />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
+        <span className="text-[11px] font-medium tabular-nums">{g.players_count}/{g.max_players}</span>
+      </div>
+      <div className="mt-2.5 grid grid-cols-[1fr_auto] gap-2">
+        {joined ? (
+          <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-ok/20 text-sm font-semibold text-ok"><Check size={15} />You&apos;re in</Link>
+        ) : (
+          <button onClick={onJoin} disabled={joining || full} tabIndex={active ? 0 : -1} className="h-10 rounded-full bg-gold text-sm font-semibold text-black transition active:scale-95 disabled:opacity-60">{joining ? "Joining…" : full ? "Game is full" : "Join game"}</button>
+        )}
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} aria-label={`Open ${g.title || g.spot_name}`} className="flex h-10 items-center gap-1 rounded-full border border-line bg-bg/40 px-4 text-sm font-medium transition active:scale-95">Details<ArrowUpRight size={14} /></Link>
+      </div>
+      {msg && <p role="alert" className="mt-2 rounded-xl bg-red-500/15 px-2.5 py-1.5 text-[11px] text-red-500">{msg}</p>}
+    </article>
+  );
+}
+
+function GamesCarousel({ games, loading, error, onChanged, onActive }: { games: GameCard[]; loading: boolean; error: string | null; onChanged: () => void; onActive: (i: number) => void }) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [active, setActive] = useState(0), [count, setCount] = useState(0);
+  const [joining, setJoining] = useState<string | null>(null), [mine, setMine] = useState<Set<string>>(new Set()), [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!api) return;
+    const on = () => { const i = api.selectedScrollSnap(); setActive(i); onActive(i); setCount(api.scrollSnapList().length); };
+    on(); api.on("select", on); api.on("reInit", on);
+    return () => { api.off("select", on); api.off("reInit", on); };
+  }, [api, onActive]);
+
+  const join = useCallback(async (id: string) => {
+    setJoining(id); setMsg(null);
+    const r = await rpc("join_game", { p_game: id });
+    setJoining(null);
+    if (r.error) { setMsg({ id, text: r.error }); setTimeout(() => setMsg(null), 4000); return; }
+    setMine((s) => new Set(s).add(id)); onChanged();
+  }, [onChanged]);
+
+  if (loading) return <div role="status" aria-label="Loading games" className="px-4 md:px-10"><Skeleton className="h-[10.5rem] w-full max-w-md rounded-3xl" /></div>;
+  if (error) return <p role="alert" className="mx-5 max-w-md rounded-2xl bg-gold/25 p-3 text-xs md:mx-10">{error}</p>;
+  if (games.length === 0) return (
+    <div className="mx-4 max-w-md rounded-3xl border border-line/60 bg-surface/70 p-4 text-center shadow-xl backdrop-blur-xl md:mx-10">
+      <p className="font-semibold">No games yet</p><p className="mt-0.5 text-xs text-mute">Be the first to create one and invite the crew.</p>
+      <Link href="/games" className="mt-3 inline-flex h-10 items-center rounded-full bg-gold px-6 text-sm font-semibold text-black active:scale-95">Create a game</Link>
+    </div>
+  );
+  return (
+    <div data-noreveal className="w-full">
+      <Carousel setApi={setApi} opts={{ align: "center", containScroll: false, dragFree: false, skipSnaps: false }} className="w-full px-1 md:px-14" aria-label="Upcoming games">
+        <CarouselContent className="-ml-3 py-1">
+          {games.map((g, i) => (
+            <CarouselItem key={g.id} className="basis-[88%] pl-3 sm:basis-[52%] lg:basis-[34%]" aria-label={`${i + 1} of ${games.length}`}
+              onClickCapture={(e) => { if (i !== active) { e.preventDefault(); e.stopPropagation(); api?.scrollTo(i); } }}>
+              <GameSlide g={g} active={i === active} joining={joining === g.id} joined={g.joined || mine.has(g.id)} msg={msg?.id === g.id ? msg.text : null} onJoin={() => void join(g.id)} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="hidden md:grid md:left-1" /><CarouselNext className="hidden md:grid md:right-1" />
+      </Carousel>
+      {count > 1 && (
+        <div className="mt-2 flex justify-center gap-1.5" role="tablist" aria-label="Choose a game">
+          {Array.from({ length: count }, (_, i) => <button key={i} role="tab" aria-selected={i === active} aria-label={`Game ${i + 1}`} onClick={() => api?.scrollTo(i)} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-5 bg-ink" : "w-1.5 bg-ink/30")} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Page() {
-  const pwa = useIsPWA();
+  const pwa = useIsPWA(), reduce = useReducedMotion();
+  const q = useQuery<GameCard[]>(() => withDb((sb) => sb.from("game_cards").select("*").eq("is_active", true).order("starts_at").limit(8)), "hero-games");
+  useLive([{ table: "spot_games" }, { table: "game_players" }], () => void q.reload(), "hero-games");
+  const games = useMemo(() => q.data ?? [], [q.data]);
+
+  // The photo behind everything follows the game in the middle of the carousel.
+  const [bgIndex, setBgIndex] = useState(0);
+  const bg = games[Math.min(bgIndex, Math.max(0, games.length - 1))];
 
   return (
     <section
       aria-labelledby="hero-title"
-      className={cn(pwa ? "mt-0" : "", "relative isolate scrollbar-none [&::-webkit-scrollbar]:hidden flex min-h-[clamp(25rem,76svh,41rem)] flex-col justify-end overflow-hidden! ")}
+      // One screen, no scrolling: the viewport minus the header and bottom bar (adjust the two numbers if those change).
+      className={cn(pwa ? "mt-0" : "", "relative isolate flex h-[calc(100dvh-10.5rem-env(safe-area-inset-top))] min-h-110 flex-col justify-start overflow-x-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
     >
-      <Image
-        src="/images/hero.webp"
-        alt="Friends gathered around a volleyball net under a lit canopy at night"
-        fill
-        priority
-        sizes="(min-width: 768px) 80vw, 100vw"
-        className="object-cover object-[50%_10%] opacity-70 "
-      />
-
-      <ChatButton />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-linear-to-t from-bg via-bg/40 to-bg/20"
-      />
-<div
-        aria-hidden
-        className="absolute inset-0 bg-linear-to-b from-bg/90 via-bg/20 to-bg/20"
-      />
-
-      <div className="relative z-10 flex w-full min-w-0 flex-col gap-3 px-5 md:px-10 md:pt-16 md:pb-10">
-        <h1
-          id="hero-title"
-          className="max-w-xl text-center text-balance text-2xl font-bold leading-tight md:text-6xl"
-        >
-          {BRAND.tagline}
-        </h1>
-        <p className="px-5 text-center text-pretty text-xs text-mute md:text-sm">
-          Pick your days, claim your spot on the court and keep the night games going.
-        </p>
-        <div className="mt-1">
-          <HomeLive />
-        </div>
+      {/* Photo of the active game (or the default night court). Crossfades with a slow zoom. */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <AnimatePresence initial={false}>
+          <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>
+            
+            <Image src="/images/hero.webp" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_10%]" />
+          </motion.div>
+        </AnimatePresence>
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
+        <div className="absolute inset-0 shadow-[inset_0_0_4.5rem_2rem_var(--bg)]" />
       </div>
+
+      {/* Keep the assistant button readable on both themes. */}
+      <div className="contents [&>button]:bg-ink/10 [&>button]:text-ink [&>button]:ring-line"><ChatButton /></div>
+
+      <div className="flex min-w-0 text-center flex-col gap-2 px-5 pt-6 md:px-10 md:pt-10">
+        <h1 id="hero-title" className="max-w-xl text-balance text-2xl font-bold leading-tight md:text-6xl">{BRAND.tagline}</h1>
+        <p className="max-w-[42ch] text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going.</p>
+      </div>
+
+      <div className="my-4 md:pb-8">
+        <GamesCarousel games={games} loading={q.loading} error={q.error} onChanged={() => void q.reload()} onActive={setBgIndex} />
+      </div>
+
+      <div className="px-5 w-full">
+        <HeroStack />
+        </div>
     </section>
   );
 }

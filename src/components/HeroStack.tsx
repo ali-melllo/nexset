@@ -66,8 +66,8 @@ function StackCard({ item, depth, total, onFlick, onTap }: { item: ExploreItem; 
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
-      className="absolute inset-0 flex cursor-pointer select-none items-center gap-3 rounded-3xl p-4 text-white shadow-2xl ring-1 ring-white/10"
-      style={{ x, rotate: top ? rotate : 0, zIndex: total - depth, background: `linear-gradient(135deg, ${item.from}, ${item.to})`, touchAction: "pan-y", pointerEvents: depth >= VISIBLE ? "none" : "auto" }}
+      className="absolute inset-0 flex cursor-pointer select-none bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl items-center gap-3 rounded-3xl p-4 text-white shadow-2xl ring-1 ring-white/10"
+      style={{ x, rotate: top ? rotate : 0, zIndex: total - depth, touchAction: "pan-y", pointerEvents: depth >= VISIBLE ? "none" : "auto" }}
       animate={{ scale: 1 - depth * 0.06, y: -depth * 11, rotateX: -depth * 3, opacity: depth >= VISIBLE ? 0 : 1 - depth * 0.15 }}
       transition={{ type: "spring", stiffness: 320, damping: 30 }}
     >
@@ -92,7 +92,7 @@ export default function HeroStack() {
   };
   return (
     <div role="group" aria-label="Quick links" className="pt-9">
-      <div className="relative h-22 perspective-[900px]">
+      <div className="relative h-25 perspective-[900px]">
         {ITEMS.map((it, i) => <StackCard key={it.id} item={it} depth={(i - active + n) % n} total={n} onFlick={(d) => setActive((a) => (a + d + n) % n)} onTap={() => pick(i)} />)}
       </div>
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>

@@ -2,12 +2,17 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { LocateFixed, MapPin, Navigation, Plus, Star } from "lucide-react";
+import { LocateFixed, MapPin, Navigation, Plus, Star, X } from "lucide-react";
 import CreateGameSheet from "@/components/CreateGameSheet";
 import LeafletMap, { type MapHandle, type Pin } from "@/components/LeafletMap";
 import { MyBookings } from "@/components/Booking";
-import { Chips, MoreButton, SearchBar } from "@/components/SearchBar";
-import { Pill, spotChips } from "@/components/SpotInfo";
+import { Chips, SearchBar } from "@/components/SearchBar";
+import { Pill } from "@/components/SpotInfo";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
 import Skeleton from "@/components/Skeleton";
 import { HeadingSkeleton } from "@/components/Skeletons";
 import { artUri } from "@/lib/art";
@@ -16,76 +21,343 @@ import { entryLabel, navUrl, useLive, type SpotCard } from "@/lib/games";
 import { CARD } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
-const km = (a: [number, number], b: [number, number]) => { const r = Math.PI / 180, d = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+
+const km = (a: [number, number], b: [number, number]) => {
+  const r = Math.PI / 180;
+  const d =
+    Math.sin(((b[0] - a[0]) * r) / 2) ** 2 +
+    Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(d));
+};
+
 const popup = (s: SpotCard) => `<div class="vc-pop"><img src="${esc(s.image_url ?? artUri(s.id))}" alt="${esc(s.name)}"/><div class="vc-pop-body"><div class="vc-pop-title">${esc(s.name)}</div><div class="vc-pop-sub">${esc(s.area)} · ★ ${s.rating}</div>
 <div class="vc-chips"><span>${s.environment === "indoor" ? "Indoor" : "Outdoor"}</span><span>${esc(entryLabel(s.price_toman))}</span><span class="alt">${s.open_games} game${s.open_games === 1 ? "" : "s"}</span></div>
 <div class="vc-acts"><button class="mk" data-act="create" data-id="${esc(s.id)}">Create game</button><button data-act="open" data-id="${esc(s.id)}">Details</button><a class="go" href="${navUrl(s.lat, s.lng)}" target="_blank" rel="noopener">Navigate</a></div></div></div>`;
 
+const noScrollbar = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
 function Spots() {
-  const router = useRouter(), params = useSearchParams(), focus = params.get("spot");
-  const q = useQuery<SpotCard[]>(() => withDb((sb) => sb.from("spot_cards").select("*").order("name")), "spot-cards");
+  const router = useRouter();
+  const params = useSearchParams();
+  const focus = params.get("spot");
+
+  const q = useQuery<SpotCard[]>(
+    () => withDb((sb) => sb.from("spot_cards").select("*").order("name")),
+    "spot-cards"
+  );
   useLive([{ table: "spot_games" }], () => void q.reload(), "spots-map");
-  const [search, setSearch] = useState(""), [env, setEnv] = useState(""), [entry, setEntry] = useState(""), [hasGames, setHasGames] = useState(""), [shown, setShown] = useState(6);
-  const [me, setMe] = useState<[number, number] | null>(null), [geoErr, setGeoErr] = useState<string | null>(null), [create, setCreate] = useState<string | null | false>(false);
-  const map = useRef<MapHandle>(null), box = useRef<HTMLDivElement>(null);
-  useEffect(() => setShown(6), [search, env, entry, hasGames]);
+
+  const [search, setSearch] = useState("");
+  const [env, setEnv] = useState("");
+  const [entry, setEntry] = useState("");
+  const [hasGames, setHasGames] = useState("");
+  const [me, setMe] = useState<[number, number] | null>(null);
+  const [geoErr, setGeoErr] = useState<string | null>(null);
+  const [create, setCreate] = useState<string | null | false>(false);
+  const [bookings, setBookings] = useState(false);
+
+  const map = useRef<MapHandle>(null);
 
   const list = useMemo(() => {
     const t = search.trim().toLowerCase();
-    const rows = (q.data ?? []).filter((s) => (!t || `${s.name} ${s.area} ${s.description}`.toLowerCase().includes(t)) && (!env || s.environment === env) && (!entry || s.entry === entry) && (!hasGames || s.open_games > 0));
+    const rows = (q.data ?? []).filter(
+      (s) =>
+        (!t || `${s.name} ${s.area} ${s.description}`.toLowerCase().includes(t)) &&
+        (!env || s.environment === env) &&
+        (!entry || s.entry === entry) &&
+        (!hasGames || s.open_games > 0)
+    );
     return me ? [...rows].sort((a, b) => km(me, [a.lat, a.lng]) - km(me, [b.lat, b.lng])) : rows;
   }, [q.data, search, env, entry, hasGames, me]);
-  const pins = useMemo<Pin[]>(() => list.map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, title: s.name, html: popup(s), badge: s.open_games })), [list]);
 
-  const show = useCallback((id: string) => { box.current?.scrollIntoView({ behavior: "smooth", block: "center" }); map.current?.show(id); }, []);
+  const pins = useMemo<Pin[]>(
+    () =>
+      list.map((s) => ({
+        id: s.id,
+        lat: s.lat,
+        lng: s.lng,
+        title: s.name,
+        html: popup(s),
+        badge: s.open_games,
+      })),
+    [list]
+  );
+
+  const show = useCallback((id: string) => {
+    map.current?.show(id);
+  }, []);
+
   const didFocus = useRef(false);
-  useEffect(() => { if (!focus || didFocus.current || pins.length === 0) return; didFocus.current = true; const t = setTimeout(() => show(focus), 700); return () => clearTimeout(t); }, [focus, pins, show]);
-  const onAction = useCallback((act: string, id: string) => { if (act === "create") setCreate(id); if (act === "open") router.push(`/spots/${id}`); }, [router]);
-  const locate = async () => { setGeoErr(null); const e = await map.current?.locate(); if (e) setGeoErr(e); else navigator.geolocation.getCurrentPosition((p) => setMe([p.coords.latitude, p.coords.longitude])); };
+  useEffect(() => {
+    if (!focus || didFocus.current || pins.length === 0) return;
+    didFocus.current = true;
+    const t = window.setTimeout(() => show(focus), 700);
+    return () => window.clearTimeout(t);
+  }, [focus, pins, show]);
 
-  if (q.loading) return <div className="mx-auto max-w-4xl"><HeadingSkeleton /><Skeleton className="mt-4 h-[50dvh] rounded-3xl" /></div>;
-  return (
-    <div className="mx-auto max-w-4xl pb-6">
-      <div className="flex items-end justify-between gap-3"><div><h1 className="text-2xl font-bold">Spots</h1><p className="text-sm text-mute">Courts around Tehran. Tap a pin to see it, join a game or create one.</p></div>
-        <button onClick={() => void locate()} className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-semibold"><LocateFixed size={14} />Near me</button></div>
-      {geoErr && <p role="alert" className="mt-2 rounded-xl bg-gold/25 p-2.5 text-xs">{geoErr}</p>}
-      {q.error && <p role="alert" className="mt-3 rounded-xl bg-gold/25 p-3 text-sm">{/spot_cards|relation|schema cache/i.test(q.error) ? "Database not updated yet. Run supabase/schema_v5_games.sql in the Supabase SQL Editor." : q.error}</p>}
-      <div ref={box} className="relative z-0 mt-4 overflow-hidden rounded-3xl border border-line shadow-lg"><LeafletMap ref={map} pins={pins} onAction={onAction} className="h-[56dvh] min-h-[22rem] w-full bg-line" label="Map of volleyball spots in Tehran" /></div>
-      <div className="mt-6 space-y-2">
-        <SearchBar value={search} onChange={setSearch} placeholder="Search spots, areas…" />
-        <Chips label="Place" value={env} onChange={setEnv} options={[["", "Any place"], ["indoor", "Indoor"], ["outdoor", "Outdoor"]]} />
-        <Chips label="Entry" value={entry} onChange={setEntry} options={[["", "Any entry"], ["free", "Free"], ["paid", "Paid entry"]]} />
-        <Chips label="Games" value={hasGames} onChange={setHasGames} options={[["", "All spots"], ["1", "With a game"]]} />
+  const onAction = useCallback(
+    (act: string, id: string) => {
+      if (act === "create") setCreate(id);
+      if (act === "open") router.push(`/spots/${id}`);
+    },
+    [router]
+  );
+
+  const locate = async () => {
+    setGeoErr(null);
+    const e = await map.current?.locate();
+    if (e) setGeoErr(e);
+    else navigator.geolocation.getCurrentPosition((p) => setMe([p.coords.latitude, p.coords.longitude]));
+  };
+
+  if (q.loading) {
+    return (
+      <div className="fixed inset-0 grid place-items-center bg-bg p-4">
+        <div className="w-full max-w-4xl">
+          <HeadingSkeleton />
+          <Skeleton className="mt-4 h-[50dvh] rounded-3xl" />
+        </div>
       </div>
-      <div className="mb-3 mt-4 flex items-center justify-between"><h2 className="font-semibold">{me ? "Closest first" : "Spots"} ({list.length})</h2><button onClick={() => setCreate(null)} className="flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-semibold text-white"><Plus size={14} />Create game</button></div>
-      {list.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 text-center text-sm text-mute">No spots match these filters.</p> : (
-        <div className="grid items-stretch gap-3 sm:grid-cols-2">
-          {list.slice(0, shown).map((s) => (
-            <div key={s.id} className={cn(CARD, "flex h-full flex-col overflow-hidden")}>
-              <Link href={`/spots/${s.id}`} className="relative block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.image_url ?? artUri(s.id)} alt="" className="h-28 w-full object-cover" />
-                {s.open_games > 0 && <span className="absolute left-2 top-2"><Pill tone="gold">{s.open_games} game{s.open_games > 1 ? "s" : ""}</Pill></span>}
-              </Link>
-              <div className="flex flex-1 flex-col p-3">
-                <div className="flex items-start justify-between gap-2"><Link href={`/spots/${s.id}`}><div className="font-semibold leading-tight">{s.name}</div><div className="text-xs text-mute">{s.area}{me ? ` · ${km(me, [s.lat, s.lng]).toFixed(1)} km` : ""}</div></Link>
-                  <span className="flex items-center gap-1 text-xs font-semibold"><Star size={12} className="fill-gold text-gold" />{s.rating}</span></div>
-                <div className="mt-2 flex flex-wrap gap-1.5">{spotChips(s)}</div>
-                <div className="mt-auto grid grid-cols-3 gap-2 pt-3">
-                  <button onClick={() => show(s.id)} className="flex items-center justify-center gap-1 rounded-xl border border-line py-2 text-xs font-semibold"><MapPin size={14} />On map</button>
-                  <button onClick={() => setCreate(s.id)} className="flex items-center justify-center gap-1 rounded-xl bg-brand py-2 text-xs font-semibold text-white"><Plus size={14} />Game</button>
-                  <a href={navUrl(s.lat, s.lng)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1 rounded-xl bg-gold py-2 text-xs font-semibold text-black"><Navigation size={14} />Go</a>
-                </div>
-              </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 isolate overflow-hidden bg-bg">
+      {/* Full-screen map */}
+      <div className="absolute inset-0">
+        <LeafletMap
+          ref={map}
+          pins={pins}
+          onAction={onAction}
+          className="h-full w-full"
+          label="Map of volleyball spots in Tehran"
+        />
+      </div>
+
+      {/* Top overlay: search + filters */}
+      <div className="pointer-events-none absolute inset-x-0 top-20 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="pointer-events-auto mx-auto max-w-3xl space-y-2 rounded-2xl border border-line bg-bg/85 p-3 shadow-xl backdrop-blur-xl">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SearchBar value={search} onChange={setSearch} placeholder="Search spots, areas…" />
             </div>
-          ))}
+            <button
+              type="button"
+              onClick={() => void locate()}
+              aria-label="Near me"
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink active:scale-95"
+            >
+              <LocateFixed size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreate(null)}
+              aria-label="Create game"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
+
+          <div className={`flex gap-2 overflow-x-auto pb-0.5 ${noScrollbar}`}>
+            <div className="shrink-0">
+              <Chips
+                label="Place"
+                value={env}
+                onChange={setEnv}
+                options={[["", "Any place"], ["indoor", "Indoor"], ["outdoor", "Outdoor"]]}
+              />
+            </div>
+            <div className="shrink-0">
+              <Chips
+                label="Entry"
+                value={entry}
+                onChange={setEntry}
+                options={[["", "Any entry"], ["free", "Free"], ["paid", "Paid entry"]]}
+              />
+            </div>
+            <div className="shrink-0">
+              <Chips
+                label="Games"
+                value={hasGames}
+                onChange={setHasGames}
+                options={[["", "All spots"], ["1", "With a game"]]}
+              />
+            </div>
+          </div>
+        </div>
+
+        {geoErr && (
+          <p role="alert" className="pointer-events-auto mx-auto mt-2 max-w-3xl rounded-xl bg-gold/25 p-2.5 text-xs backdrop-blur">
+            {geoErr}
+          </p>
+        )}
+        {q.error && (
+          <p role="alert" className="pointer-events-auto mx-auto mt-2 max-w-3xl rounded-xl bg-gold/25 p-3 text-sm backdrop-blur">
+            {/spot_cards|relation|schema cache/i.test(q.error)
+              ? "Database not updated yet. Run supabase/schema_v5_games.sql in the Supabase SQL Editor."
+              : q.error}
+          </p>
+        )}
+      </div>
+
+      {/* Pills above the carousel */}
+      {/* <div className="pointer-events-none absolute inset-x-0 bottom-[calc(15rem+env(safe-area-inset-bottom))] z-20 px-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
+          <div className="pointer-events-auto flex items-center gap-2">
+            <span className="rounded-full border border-line bg-bg/85 px-3 py-1.5 text-[11px] font-semibold backdrop-blur">
+              {me ? "Closest first" : "All spots"} · {list.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setBookings(true)}
+              className="pointer-events-auto rounded-full border border-line bg-bg/85 px-3 py-1.5 text-[11px] font-semibold backdrop-blur active:scale-95"
+            >
+              My bookings
+            </button>
+          </div>
+        </div>
+      </div> */}
+
+      {/* Bottom carousel */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 pb-[calc(5rem+env(safe-area-inset-bottom))]">
+        <div className="pointer-events-auto mx-auto max-w-5xl px-3">
+          {list.length === 0 ? (
+            <p className="mx-auto max-w-sm rounded-2xl border border-line bg-surface/95 p-4 text-center text-sm text-mute shadow-xl backdrop-blur">
+              No spots match these filters.
+            </p>
+          ) : (
+            <Carousel opts={{ align: "start", dragFree: true, containScroll: "trimSnaps" }} className="w-full">
+              <CarouselContent className="-ml-3">
+                {list.map((s) => (
+                  <CarouselItem
+                    key={s.id}
+                    className="basis-[86%] pl-3 sm:basis-1/2 lg:basis-1/3"
+                  >
+                    <div className={cn(CARD, "flex h-30 overflow-hidden")}>
+                      <button
+                        type="button"
+                        onClick={() => show(s.id)}
+                        aria-label={`Show ${s.name} on map`}
+                        className="relative h-full w-24 shrink-0"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={s.image_url ?? artUri(s.id)}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                        {s.open_games > 0 && (
+                          <span className="absolute left-1.5 top-1.5">
+                            <Pill tone="gold">{s.open_games}</Pill>
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="flex min-w-0 flex-1 flex-col p-2.5">
+                        <Link href={`/spots/${s.id}`} className="min-w-0">
+                          <div className="truncate text-sm font-semibold leading-tight">{s.name}</div>
+                          <div className="truncate text-[11px] text-mute">
+                            {s.area}
+                            {me ? ` · ${km(me, [s.lat, s.lng]).toFixed(1)} km` : ""}
+                          </div>
+                        </Link>
+
+                        <div className="mt-1 flex items-center gap-2 text-[11px] text-mute">
+                          <span className="flex shrink-0 items-center gap-1 font-semibold text-ink">
+                            <Star size={11} className="fill-gold text-gold" />
+                            {s.rating}
+                          </span>
+                          <span className="truncate">
+                            {s.environment === "indoor" ? "Indoor" : "Outdoor"} ·{" "}
+                            {entryLabel(s.price_toman)}
+                          </span>
+                        </div>
+
+                        <div className="mt-auto grid grid-cols-3 gap-1.5 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => show(s.id)}
+                            className="flex items-center justify-center gap-1 rounded-lg border border-line py-1.5 text-[10px] font-semibold"
+                          >
+                            <MapPin size={13} />
+                            Map
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCreate(s.id)}
+                            className="flex items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-[10px] font-semibold text-white"
+                          >
+                            <Plus size={13} />
+                            Game
+                          </button>
+                          <a
+                            href={navUrl(s.lat, s.lng)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center justify-center gap-1 rounded-lg bg-gold py-1.5 text-[10px] font-semibold text-black"
+                          >
+                            <Navigation size={13} />
+                            Go
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
+          )}
+        </div>
+      </div>
+
+      {/* Bookings sheet */}
+      {bookings && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-3"
+          onClick={() => setBookings(false)}
+        >
+          <div
+            className="max-h-[75dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-surface p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="font-semibold">My bookings</h3>
+              <button
+                type="button"
+                onClick={() => setBookings(false)}
+                aria-label="Close"
+                className="grid size-8 place-items-center rounded-full border border-line"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <MyBookings refreshKey={0} />
+          </div>
         </div>
       )}
-      <MoreButton show={list.length > shown} onClick={() => setShown((n) => n + 6)} />
-      <MyBookings refreshKey={0} />
-      <CreateGameSheet open={create !== false} spotId={create || null} onClose={() => setCreate(false)} />
+
+      <CreateGameSheet
+        open={create !== false}
+        spotId={create || null}
+        onClose={() => setCreate(false)}
+      />
     </div>
   );
 }
-export default function Page() { return <Suspense fallback={<div className="mx-auto max-w-4xl"><HeadingSkeleton /></div>}><Spots /></Suspense>; }
+
+export default function Page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="fixed inset-0 grid place-items-center bg-bg">
+          <HeadingSkeleton />
+        </div>
+      }
+    >
+      <Spots />
+    </Suspense>
+  );
+}

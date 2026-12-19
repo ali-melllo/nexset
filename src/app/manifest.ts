@@ -3,7 +3,7 @@ import { BRAND } from "@/config/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: BRAND.name, short_name: "Volleyball", description: BRAND.tagline, start_url: "/", scope: "/", display: "standalone",
+    name: BRAND.name, short_name: "Haikyuu", description: BRAND.tagline, start_url: "/", scope: "/", display: "standalone",
     // background_color: "#0d0d10", theme_color: "#0d0d10",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
