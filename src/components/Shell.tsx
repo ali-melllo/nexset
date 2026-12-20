@@ -58,16 +58,22 @@ function Inner({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="flex items-center justify-between gap-2"><UserMenu up />{themeBtn}</div>
       </aside>
-      <header className="sticky z-50 backdrop-blur-2xl top-0 pb-4 flex items-center justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] md:justify-end md:px-8 md:pt-4">
+      <header className={`sticky z-50 backdrop-blur-2xl top-0 pb-4 ${path === "/spots" ? "hidden" : "flex"} items-center justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] md:justify-end md:px-8 md:pt-4`}>
         <div className="flex items-center text-lg gap-2 font-extrabold md:hidden">
           <Image
             alt={"volleyball"}
             src={"/icons/logo.webp"}
             height={500}
             width={500}
-            className="size-12 "
+            className="size-12"
           />
-          {BRAND.name}
+          <Image
+            alt={"volleyball"}
+            src={"/icons/typo.webp"}
+            height={500}
+            width={500}
+            className="h-10 w-22"
+          />
           <span className="text-[10px] font-thin text-gray-500">v2.0</span>
         </div>
         <div className="flex items-center gap-2"><span className="md:hidden"><UserMenu /></span>{<span className="md:hidden">{themeBtn}</span>}</div>

@@ -13,6 +13,7 @@ import { FORMATS } from "@/lib/formats";
 import { entryLabel, rpc, useLive, when, type GameCard } from "@/lib/games";
 import { cn } from "@/lib/utils";
 import HeroStack from "@/components/HeroStack";
+import { artUri } from "@/lib/art";
 
 function useIsPWA() {
   const [pwa, setPwa] = useState(false);
@@ -26,7 +27,7 @@ function useIsPWA() {
   return pwa;
 }
 
-// const photo = (g: GameCard) => g.image_url ?? artUri(g.spot_id);
+const photo = (g: GameCard) => g.image_url ?? artUri(g.spot_id);
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 // One game: photo, details, Join and Details. Glass card so the big photo behind stays visible.
@@ -35,9 +36,9 @@ function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; a
   return (
     <article className={cn("rounded-3xl border border-line/60 bg-surface/70 p-3 shadow-xl backdrop-blur-xl transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
       <div className="flex gap-3">
-        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-2xl md:size-20">
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="relative size-18 shrink-0 overflow-hidden rounded-2xl md:size-20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/* <img src={photo(g)} alt="" className="size-full object-cover" loading="lazy" /> */}
+          <img src={photo(g)} alt="" className="size-full object-cover" loading="lazy" />
           <span className="absolute left-1 top-1 rounded-full bg-gold px-1.5 py-0.5 text-[9px] font-bold text-black">{FORMATS[g.format].label}</span>
           {g.status === "live" && <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="size-1 animate-pulse rounded-full bg-white" />LIVE</span>}
         </Link>
@@ -86,7 +87,7 @@ function GamesCarousel({ games, loading, error, onChanged, onActive }: { games: 
     setMine((s) => new Set(s).add(id)); onChanged();
   }, [onChanged]);
 
-  if (loading) return <div role="status" aria-label="Loading games" className="px-4 md:px-10"><Skeleton className="h-[10.5rem] w-full max-w-md rounded-3xl" /></div>;
+  if (loading) return <div role="status" aria-label="Loading games" className="px-4 md:px-10"><Skeleton className="h-42 w-full max-w-md rounded-3xl" /></div>;
   if (error) return <p role="alert" className="mx-5 max-w-md rounded-2xl bg-gold/25 p-3 text-xs md:mx-10">{error}</p>;
   if (games.length === 0) return (
     <div className="mx-4 max-w-md rounded-3xl border border-line/60 bg-surface/70 p-4 text-center shadow-xl backdrop-blur-xl md:mx-10">
@@ -130,14 +131,14 @@ export default function Page() {
     <section
       aria-labelledby="hero-title"
       // One screen, no scrolling: the viewport minus the header and bottom bar (adjust the two numbers if those change).
-      className={cn(pwa ? "mt-0" : "", "relative isolate flex h-[calc(100dvh-10.5rem-env(safe-area-inset-top))] min-h-110 flex-col justify-start overflow-x-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
+      className={cn(pwa ? "mt-0" : "", "relative isolate flex h-[calc(100dvh-10rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-x-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
     >
       {/* Photo of the active game (or the default night court). Crossfades with a slow zoom. */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
           <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>
             
-            <Image src="/images/hero.webp" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_10%]" />
+            <Image src="/images/hero.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_40%]" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
@@ -152,7 +153,7 @@ export default function Page() {
         <p className="max-w-[42ch] text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going.</p>
       </div>
 
-      <div className="my-4 md:pb-8">
+      <div className="mt-4 md:pb-8">
         <GamesCarousel games={games} loading={q.loading} error={q.error} onChanged={() => void q.reload()} onActive={setBgIndex} />
       </div>
 

@@ -137,7 +137,7 @@ function Spots() {
       </div>
 
       {/* Top overlay: search + filters */}
-      <div className="pointer-events-none absolute inset-x-0 top-20 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="pointer-events-auto mx-auto max-w-3xl space-y-2 rounded-2xl border border-line bg-bg/85 p-3 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
