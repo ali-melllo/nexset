@@ -16,6 +16,7 @@ import HeroStack from "@/components/HeroStack";
 import { artUri } from "@/lib/art";
 import { AnimatedShinyText } from "@/components/ui/animated-shinny-text";
 import { TypingAnimation } from "@/components/ui/typing-animation";
+import { NotificationList } from "@/components/ui/notification-list";
 
 function useIsPWA() {
   const [pwa, setPwa] = useState(false);
@@ -135,11 +136,12 @@ export default function Page() {
       // One screen, no scrolling: the viewport minus the header and bottom bar (adjust the two numbers if those change).
       className={cn(pwa ? "mt-0 h-[calc(100dvh-15rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-10rem-env(safe-area-inset-top))]", "relative isolate flex h-[calc(100dvh-11rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
     >
+
       {/* Photo of the active game (or the default night court). Crossfades with a slow zoom. */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
           <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>  
-            <Image src="/images/hero.jpeg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_70%]" />
+            <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_70%]" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
