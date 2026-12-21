@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Oxanium } from "next/font/google";
 import "./globals.css";
 import Shell from "@/components/Shell";
 import BottomNav from "@/components/BottomNav";
@@ -8,7 +8,7 @@ import PwaRegister from "@/components/PwaRegister";
 import { BRAND } from "@/config/brand";
 import ThemeColorSync from "@/components/ThemeColorSync";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
+const oxanium = Oxanium({ subsets: ["latin"], variable: "--font-oxanium", display: "swap", weight: ["400", "500", "600", "700" , "800"] });
 
 export const metadata: Metadata = {
   title: BRAND.name, description: BRAND.tagline, applicationName: BRAND.name,
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${poppins.className} dark`}>
+    <html lang="en" suppressHydrationWarning className={`${oxanium.variable} ${oxanium.className} dark`}>
       <body className="overflow-x-hidden">
         <ThemeColorSync />
         <NavProgress />

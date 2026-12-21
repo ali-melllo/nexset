@@ -14,6 +14,8 @@ import { entryLabel, rpc, useLive, when, type GameCard } from "@/lib/games";
 import { cn } from "@/lib/utils";
 import HeroStack from "@/components/HeroStack";
 import { artUri } from "@/lib/art";
+import { AnimatedShinyText } from "@/components/ui/animated-shinny-text";
+import { TypingAnimation } from "@/components/ui/typing-animation";
 
 function useIsPWA() {
   const [pwa, setPwa] = useState(false);
@@ -34,7 +36,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; active: boolean; joining: boolean; joined: boolean; msg: string | null; onJoin: () => void }) {
   const full = g.players_count >= g.max_players, pct = Math.min(100, Math.round((g.players_count / g.max_players) * 100));
   return (
-    <article className={cn("rounded-3xl border border-line/60 bg-surface/70 p-3 shadow-xl backdrop-blur-xl transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
+    <article className={cn("rounded-3xl bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl p-3  transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
       <div className="flex gap-3">
         <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="relative size-18 shrink-0 overflow-hidden rounded-2xl md:size-20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -131,26 +133,27 @@ export default function Page() {
     <section
       aria-labelledby="hero-title"
       // One screen, no scrolling: the viewport minus the header and bottom bar (adjust the two numbers if those change).
-      className={cn(pwa ? "mt-0" : "", "relative isolate flex h-[calc(100dvh-10rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-x-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
+      className={cn(pwa ? "mt-0 h-[calc(100dvh-15rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-10rem-env(safe-area-inset-top))]", "relative isolate flex h-[calc(100dvh-11rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
     >
       {/* Photo of the active game (or the default night court). Crossfades with a slow zoom. */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
-          <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>
-            
-            <Image src="/images/hero.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_40%]" />
+          <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>  
+            <Image src="/images/hero.jpeg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_70%]" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
-        <div className="absolute inset-0 shadow-[inset_0_0_4.5rem_2rem_var(--bg)]" />
+        <div className="absolute inset-0 shadow-[inset_0_0_3.5rem_2rem_var(--bg)]" />
       </div>
 
       {/* Keep the assistant button readable on both themes. */}
-      <div className="contents [&>button]:bg-ink/10 [&>button]:text-ink [&>button]:ring-line"><ChatButton /></div>
+      <div className="contents [&>button]:bg-ink/10 [&>button]:text-ink [&>button]:ring-line">
+      <ChatButton />
+      </div>
 
       <div className="flex min-w-0 text-center flex-col gap-2 px-5 pt-6 md:px-10 md:pt-10">
-        <h1 id="hero-title" className="max-w-xl text-balance text-2xl font-bold leading-tight md:text-6xl">{BRAND.tagline}</h1>
-        <p className="max-w-[42ch] text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going.</p>
+        <AnimatedShinyText id="hero-title" className="max-w-xl text-balance text-2xl font-extrabold leading-tight md:text-6xl">{BRAND.tagline}</AnimatedShinyText>
+        <TypingAnimation className="px-8 min-h-10 text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going</TypingAnimation>
       </div>
 
       <div className="mt-4 md:pb-8">

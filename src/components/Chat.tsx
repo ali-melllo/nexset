@@ -56,13 +56,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
 export function ChatButton() {
   const { open } = useChat();
-  return <button onClick={open} aria-label="Ask the assistant" className="absolute overflow-hidden flex justify-center items-center right-2 top-2 z-20 size-12 place-items-center rounded-full bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl active:scale-90">
+  return <button onClick={open} aria-label="Ask the assistant" className="absolute animate-pulse overflow-hidden flex justify-center items-center right-2 top-2 z-20 size-12 place-items-center rounded-full rounded-br-[1px] bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl active:scale-90">
     <Image
       alt={"volleyball"}
       src={"/icons/assistant.webp"}
       height={500}
       width={500}
-      className="size-11 -mb-2"
+      className="size-12"
     />
   </button>;
 }

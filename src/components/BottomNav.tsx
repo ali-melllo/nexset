@@ -41,14 +41,14 @@ export default function BottomNav() {
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={`relative ${i === 2  ? "scale-105 -mt-1" : ""} flex flex-col items-center gap-0.5 text-[10px] font-medium ${
+              className={`relative ${i === 2  ? "scale -mt-1" : ""} flex flex-col items-center gap-0.5 text-[10px] font-medium ${
                 pwa ? "py-1.5" : "py-1"
               }`}
             >
               {on && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-x-1.5 -inset-y-0.5 rounded-xl bg-brand/15"
+                  className="absolute inset-x-2 -top-1 bottom-0 rounded-xl bg-brand/15"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
@@ -63,7 +63,7 @@ export default function BottomNav() {
               >
                 <Icon size={pwa ? 24 : 20} />
               </motion.span>
-              <span className={`relative transition-colors ${on ? "text-brand" : "text-mute"}`}>
+              <span className={`relative font-semibold transition-colors ${on ? "text-brand" : "text-mute"}`}>
                 {label}
               </span>
             </Link>

@@ -62,10 +62,10 @@ function Inner({ children }: { children: React.ReactNode }) {
         <div className="flex items-center text-lg gap-2 font-extrabold md:hidden">
           <Image
             alt={"volleyball"}
-            src={"/icons/logo.webp"}
+            src={"/icons/logoo.webp"}
             height={500}
             width={500}
-            className="size-12"
+            className="size-12 rounded-full"
           />
           <Image
             alt={"volleyball"}
