@@ -37,27 +37,32 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; active: boolean; joining: boolean; joined: boolean; msg: string | null; onJoin: () => void }) {
   const full = g.players_count >= g.max_players, pct = Math.min(100, Math.round((g.players_count / g.max_players) * 100));
   return (
-    <article className={cn("rounded-3xl bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl p-3  transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
-      <div className="flex gap-3">
-        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="relative size-18 shrink-0 overflow-hidden rounded-2xl md:size-20">
+    <article className={cn("rounded-3xl bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
+      <div className="flex gap-3 h-26 relative">
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="absolute  flex w-full h-28 overflow-hidden rounded-t-2xl">
+          <div className="absolute w-full bottom-0 h-22 rounded-t-2xl bg-linear-to-t from-bg to-transparent" />
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo(g)} alt="" className="size-full object-cover" loading="lazy" />
-          <span className="absolute left-1 top-1 rounded-full bg-gold px-1.5 py-0.5 text-[9px] font-bold text-black">{FORMATS[g.format].label}</span>
-          {g.status === "live" && <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="size-1 animate-pulse rounded-full bg-white" />LIVE</span>}
+          <span className="absolute left-2 top-2 rounded-full bg-gold px-1.5 py-0.5 text-[9px] font-bold text-black">{FORMATS[g.format].label}</span>
+          {g.status === "live" && <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="size-1 animate-pulse rounded-full bg-white" />LIVE</span>}
         </Link>
-        <div className="min-w-0 flex-1">
-          <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="block truncate text-sm font-semibold leading-tight">{g.title || g.spot_name}</Link>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-mute"><MapPin size={11} className="shrink-0" />{g.spot_name} · {g.spot_area}</p>
-          <p className="mt-1 flex items-center gap-1 text-[11px]"><Clock size={11} className="shrink-0 text-mute" />{when(g.starts_at)}</p>
-          <p className="mt-1 truncate text-[10px] font-medium text-mute">{g.environment === "indoor" ? "Indoor" : "Outdoor"} · {entryLabel(g.price_toman)}</p>
-        </div>
+
       </div>
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="px-3 pt-4 flex items-center gap-2">
         <Users size={13} className="shrink-0 text-mute" />
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
         <span className="text-[11px] font-medium tabular-nums">{g.players_count}/{g.max_players}</span>
       </div>
-      <div className="mt-2.5 grid grid-cols-[1fr_auto] gap-2">
+
+      <div className="min-w-0 grid grid-cols-2 px-3 pt-1 pb-0">
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="block truncate text-sm font-semibold leading-tight">{g.title || g.spot_name}</Link>
+        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-mute line-clamp-1 max-w-10/12"><MapPin size={11} className="shrink-0" />{g.spot_name} · {g.spot_area}</p>
+        <p className="mt-1 flex items-center gap-1 text-[11px]"><Clock size={11} className="shrink-0 text-mute" />{when(g.starts_at)}</p>
+        <p className="mt-1 truncate text-[10px] font-medium text-mute">{g.environment === "indoor" ? "Indoor" : "Outdoor"} · {entryLabel(g.price_toman)}</p>
+      </div>
+
+      <div className="p-3 grid grid-cols-[1fr_auto] gap-2">
         {joined ? (
           <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-ok/20 text-sm font-semibold text-ok"><Check size={15} />You&apos;re in</Link>
         ) : (
@@ -134,14 +139,14 @@ export default function Page() {
     <section
       aria-labelledby="hero-title"
       // One screen, no scrolling: the viewport minus the header and bottom bar (adjust the two numbers if those change).
-      className={cn(pwa ? "mt-0 h-[calc(100dvh-15rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-10rem-env(safe-area-inset-top))]", "relative isolate flex h-[calc(100dvh-11rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
+      className={cn(pwa ? "mt-0 h-[calc(100dvh-20rem-env(safe-area-inset-top))]" : "h-[calc(100dvh-10rem-env(safe-area-inset-top))]", "relative isolate flex h-[calc(100dvh-10rem-env(safe-area-inset-top))] min-h-110 flex-col justify-between overflow-x-hidden bg-bg text-ink md:h-[calc(100dvh-9rem)]")}
     >
 
       {/* Photo of the active game (or the default night court). Crossfades with a slow zoom. */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
-          <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0}} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>  
-            <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_70%]" />
+          <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>
+            <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_50%]" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
@@ -149,22 +154,22 @@ export default function Page() {
       </div>
 
       {/* Keep the assistant button readable on both themes. */}
-      <div className="contents [&>button]:bg-ink/10 [&>button]:text-ink [&>button]:ring-line">
-      <ChatButton />
+      <div className="contents">
+        <ChatButton />
       </div>
 
-      <div className="flex min-w-0 text-center flex-col gap-2 px-5 pt-6 md:px-10 md:pt-10">
+      <div className="flex min-w-0 text-center flex-col gap-1 px-5 pt-3 md:px-10 md:pt-10">
         <AnimatedShinyText id="hero-title" className="max-w-xl text-balance text-2xl font-extrabold leading-tight md:text-6xl">{BRAND.tagline}</AnimatedShinyText>
         <TypingAnimation className="px-8 min-h-10 text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going</TypingAnimation>
       </div>
 
-      <div className="mt-4 md:pb-8">
+      <div className="md:pb-8">
         <GamesCarousel games={games} loading={q.loading} error={q.error} onChanged={() => void q.reload()} onActive={setBgIndex} />
       </div>
 
-      <div className="px-5 w-full">
+      <div className="px-5 -mt-2 w-full">
         <HeroStack />
-        </div>
+      </div>
     </section>
   );
 }

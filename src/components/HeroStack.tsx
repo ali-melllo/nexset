@@ -91,14 +91,14 @@ export default function HeroStack() {
     router.push(it.href);
   };
   return (
-    <div role="group" aria-label="Quick links" className="pt-9">
+    <div role="group" aria-label="Quick links" className="pt-8">
       <div className="relative h-25 perspective-[900px]">
         {ITEMS.map((it, i) => <StackCard key={it.id} item={it} depth={(i - active + n) % n} total={n} onFlick={(d) => setActive((a) => (a + d + n) % n)} onTap={() => pick(i)} />)}
       </div>
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
-        {ITEMS.map((it, i) => <span key={it.id} className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/40"}`} />)}
+        {ITEMS.map((it, i) => <span key={it.id} className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />)}
       </div>
-      <p className="mt-1 h-4 text-center text-[11px] text-white/80" role="status">{note}</p>
+      <p className="mt-1 h-4 text-center text-[11px]" role="status">{note}</p>
     </div>
   );
 }
