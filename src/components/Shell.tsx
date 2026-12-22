@@ -81,7 +81,6 @@ function Inner({ children }: { children: React.ReactNode }) {
           <span className="md:hidden">
             <UserMenu />
           </span>
-          {/* {<span className="md:hidden">{themeBtn}</span>} */}
       <NotificationList />
 
         </div>

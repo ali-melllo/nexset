@@ -27,7 +27,7 @@ export function SelectContent({ className, children, ...p }: React.ComponentProp
 
 export function SelectItem({ className, children, ...p }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
-    <SelectPrimitive.Item className={cn("flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-bg", className)} {...p}>
+    <SelectPrimitive.Item className={cn("flex cursor-pointer hover:border-none hover:ring-none select-none items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none ", className)} {...p}>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   );

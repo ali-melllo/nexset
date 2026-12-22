@@ -38,8 +38,8 @@ function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; a
   const full = g.players_count >= g.max_players, pct = Math.min(100, Math.round((g.players_count / g.max_players) * 100));
   return (
     <article className={cn("rounded-3xl bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl transition-all duration-500 ease-out", active ? "scale-100 opacity-100" : "scale-[.93] opacity-60")}>
-      <div className="flex gap-3 h-26 relative">
-        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="absolute  flex w-full h-28 overflow-hidden rounded-t-2xl">
+      <div className="flex gap-3 h-23 relative">
+        <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="absolute  flex w-full h-24 overflow-hidden rounded-t-2xl">
           <div className="absolute w-full bottom-0 h-22 rounded-t-2xl bg-linear-to-t from-bg to-transparent" />
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,7 +62,7 @@ function GameSlide({ g, active, joining, joined, msg, onJoin }: { g: GameCard; a
         <p className="mt-1 truncate text-[10px] font-medium text-mute">{g.environment === "indoor" ? "Indoor" : "Outdoor"} · {entryLabel(g.price_toman)}</p>
       </div>
 
-      <div className="p-3 grid grid-cols-[1fr_auto] gap-2">
+      <div className="px-3 pt-2 pb-3 grid grid-cols-[1fr_auto] gap-2">
         {joined ? (
           <Link href={`/games/${g.id}`} tabIndex={active ? 0 : -1} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-ok/20 text-sm font-semibold text-ok"><Check size={15} />You&apos;re in</Link>
         ) : (
@@ -146,7 +146,7 @@ export default function Page() {
       <div aria-hidden className="absolute inset-0 -z-10">
         <AnimatePresence initial={false}>
           <motion.div key={bg?.id ?? "default"} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}>
-            <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_50%]" />
+            <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width: 768px) 80vw, 100vw" className="object-cover object-[50%_90%]" />
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, var(--bg) 0%, color-mix(in oklab, var(--bg) 78%, transparent) 26%, transparent 46%, transparent 52%, color-mix(in oklab, var(--bg) 72%, transparent) 74%, var(--bg) 100%)" }} />
@@ -158,7 +158,7 @@ export default function Page() {
         <ChatButton />
       </div>
 
-      <div className="flex min-w-0 text-center flex-col gap-1 px-5 pt-3 md:px-10 md:pt-10">
+      <div className="flex min-w-0 text-center flex-col gap-1 px-5 pt- md:px-10 md:pt-10">
         <AnimatedShinyText id="hero-title" className="max-w-xl text-balance text-2xl font-extrabold leading-tight md:text-6xl">{BRAND.tagline}</AnimatedShinyText>
         <TypingAnimation className="px-8 min-h-10 text-pretty text-xs text-mute md:text-sm">Pick your days, claim your spot on the court and keep the night games going</TypingAnimation>
       </div>
@@ -167,7 +167,7 @@ export default function Page() {
         <GamesCarousel games={games} loading={q.loading} error={q.error} onChanged={() => void q.reload()} onActive={setBgIndex} />
       </div>
 
-      <div className="px-5 -mt-2 w-full">
+      <div className="px-5 pt-3 w-full">
         <HeroStack />
       </div>
     </section>

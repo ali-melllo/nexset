@@ -66,14 +66,44 @@ function StackCard({ item, depth, total, onFlick, onTap }: { item: ExploreItem; 
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
-      className="absolute inset-0 flex cursor-pointer select-none bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl items-center gap-3 rounded-3xl p-4 text-white shadow-2xl ring-1 ring-white/10"
+      className="group absolute inset-0 flex cursor-pointer select-none items-center gap-3.5 overflow-hidden rounded-3xl bg-bg p-4 text-white [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl ring-1 ring-white/10"
       style={{ x, rotate: top ? rotate : 0, zIndex: total - depth, touchAction: "pan-y", pointerEvents: depth >= VISIBLE ? "none" : "auto" }}
-      animate={{ scale: 1 - depth * 0.06, y: -depth * 11, rotateX: -depth * 3, opacity: depth >= VISIBLE ? 0 : 1 - depth * 0.15 }}
+      animate={{ scale: 1 - depth * 0.06, y: -depth * 11, rotateX: -depth * 3}}
       transition={{ type: "spring", stiffness: 320, damping: 30 }}
     >
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 backdrop-blur"><Icon size={24} /></span>
-      <span className="min-w-0 flex-1"><span className="block text-base font-bold leading-tight">{item.title}</span><span className="mt-0.5 block text-xs text-white/80">{item.blurb}</span></span>
-      {item.soon ? <span className="rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider">Soon</span> : <ArrowUpRight size={20} className="shrink-0 text-white/80" />}
+      {/* soft depth gradient so the card reads as a surface, not a flat block */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_130%_at_0%_0%,rgba(255,255,255,.16),transparent_55%),linear-gradient(120deg,transparent_45%,rgba(0,0,0,.22))]"
+      />
+
+      {/* icon tile with inner highlight + soft shadow */}
+      <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+        <span aria-hidden className="absolute inset-0 rounded-2xl bg-linear-to-br from-white/30 via-transparent to-transparent" />
+        <Icon size={24} className="relative text-white drop-shadow-[0_2px_6px_rgba(0,0,0,.35)]" />
+      </span>
+
+      {/* title + blurb */}
+      <span className="relative min-w-0 flex-1">
+        <span className="block truncate text-base font-bold leading-tight tracking-tight">
+          {item.title}
+        </span>
+        <span className="mt-1 block truncate text-xs font-medium text-white/75">
+          {item.blurb}
+        </span>
+      </span>
+
+      {/* trailing action / status */}
+      {item.soon ? (
+        <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-white/15 backdrop-blur">
+          <span className="size-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,.6)]" />
+          Soon
+        </span>
+      ) : (
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm transition-all duration-200 group-hover:bg-white/25 group-hover:ring-white/45 group-active:scale-90">
+          <ArrowUpRight size={18} className="text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </span>
+      )}
     </motion.div>
   );
 }
@@ -92,7 +122,7 @@ export default function HeroStack() {
   };
   return (
     <div role="group" aria-label="Quick links" className="pt-8">
-      <div className="relative h-25 perspective-[900px]">
+      <div className="relative h-24 perspective-[900px]">
         {ITEMS.map((it, i) => <StackCard key={it.id} item={it} depth={(i - active + n) % n} total={n} onFlick={(d) => setActive((a) => (a + d + n) % n)} onTap={() => pick(i)} />)}
       </div>
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
