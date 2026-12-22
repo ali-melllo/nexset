@@ -175,8 +175,8 @@ function NotificationList() {
                             <h1 className="text-sm font-medium">{notification.title}</h1>
                             {notification.count && (
                               <div className="flex items-center text-xs gap-0.5 font-medium text-neutral-500 dark:text-neutral-300">
-                                <RotateCcw className="size-3" />
-                                <span>{notification.count}</span>
+                                {/* <RotateCcw className="size-3" /> */}
+                                {/* <span>{notification.count}</span> */}
                               </div>
                             )}
                           </div>
@@ -189,27 +189,7 @@ function NotificationList() {
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <div className="size-5 rounded-full bg-neutral-400 text-white text-xs flex items-center justify-center font-medium">
-                        {notifications.length}
-                      </div>
-                      <span className="grid">
-                        <motion.span
-                          className="text-sm font-medium text-neutral-600 dark:text-neutral-300 row-start-1 col-start-1"
-                          variants={notificationTextVariants}
-                          transition={textSwitchTransition}
-                        >
-                          Notifications
-                        </motion.span>
-                        <motion.span
-                          className="text-sm font-medium text-neutral-600 dark:text-neutral-300 flex items-center gap-1 cursor-pointer select-none row-start-1 col-start-1"
-                          variants={viewAllTextVariants}
-                          transition={textSwitchTransition}
-                        >
-                          View all <ArrowUpRight className="size-4" />
-                        </motion.span>
-                      </span>
-                    </div>
+                   
                   </motion.div>
                 </motion.div>
               )}
