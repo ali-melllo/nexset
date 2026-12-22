@@ -33,17 +33,15 @@ export default function GamePage() {
     <div className="mx-auto max-w-3xl pb-6">
       <Link href="/games" className="mb-2 inline-flex items-center gap-1 text-sm text-mute"><ArrowLeft size={14} />All games</Link>
       <div className="flex items-start justify-between gap-3">
-        <div><h1 className="text-2xl font-bold leading-tight">{g.title || `${FORMATS[g.format].label} at ${g.spot_name}`}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mute"><span className="flex items-center gap-1"><Clock size={13} />{when(g.starts_at)} · {g.duration_min} min</span><span className="flex items-center gap-1"><Users size={13} />{g.players_count} / {g.max_players}</span></p></div>
+        <div>
+          <h1 className="text-xl text-nowrap font-bold leading-tight">
+            {g.title || `${FORMATS[g.format].label} at ${g.spot_name}`}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute"><span className="flex items-center gap-1"><Clock size={13} />{when(g.starts_at)} · {g.duration_min} min</span><span className="flex items-center gap-1"><Users size={13} />{g.players_count} / {g.max_players}</span></p></div>
         <div className="flex shrink-0 flex-col items-end gap-1.5"><Pill tone="gold">{FORMATS[g.format].label}</Pill>{g.status === "live" && <span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white">LIVE</span>}{closed && <Pill>{g.status === "finished" ? "Finished" : "Cancelled"}</Pill>}</div>
       </div>
 
-      {!closed && <div className="mt-4 flex gap-2">
-        <button onClick={() => void run(joined ? ctx.leave() : ctx.join())} disabled={busy || (!joined && full)} className={cn("flex-1 rounded-2xl py-3 text-sm font-semibold disabled:opacity-50", joined ? "border border-line" : "bg-brand text-white")}>{busy ? "…" : joined ? "Leave game" : full ? "Game is full" : "Join game"}</button>
-        {host && <button onClick={() => setConfirmCancel(true)} className="rounded-2xl border border-line px-4 py-3 text-sm text-mute">Cancel game</button>}
-      </div>}
-      {confirmCancel && <div role="alertdialog" className="mt-2 flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3 text-sm"><span>Cancel this game for everyone?</span><span className="flex gap-2"><button onClick={() => setConfirmCancel(false)} className="rounded-full border border-line px-3 py-1.5 text-xs">Keep it</button><button onClick={() => { setConfirmCancel(false); void run(ctx.cancel()); }} className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white">Cancel game</button></span></div>}
-      {(err || error) && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-500">{err ?? error}</p>}
+
 
       <div role="tablist" aria-label="Game sections" className="mt-4 grid grid-cols-3 rounded-2xl border border-line bg-surface p-1">
         {TABS.map(([v, l]) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={cn("rounded-xl py-2 text-xs font-semibold transition-colors", tab === v ? "bg-brand text-white" : "text-mute")}>{l}</button>)}
@@ -69,6 +67,12 @@ export default function GamePage() {
         {tab === "court" && <Court ctx={ctx} />}
         {tab === "score" && <Scoreboard ctx={ctx} />}
       </div>
+      {!closed && <div className="mt-4 flex gap-2">
+        <button onClick={() => void run(joined ? ctx.leave() : ctx.join())} disabled={busy || (!joined && full)} className={cn("flex-1 rounded-2xl py-3 text-sm font-semibold disabled:opacity-50", joined ? "border border-line" : "bg-brand text-white")}>{busy ? "…" : joined ? "Leave game" : full ? "Game is full" : "Join game"}</button>
+        {host && <button onClick={() => setConfirmCancel(true)} className="rounded-2xl border border-line px-4 py-3 text-sm text-mute">Cancel game</button>}
+      </div>}
+      {confirmCancel && <div role="alertdialog" className="mt-2 flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3 text-sm"><span>Cancel this game for everyone?</span><span className="flex gap-2"><button onClick={() => setConfirmCancel(false)} className="rounded-full border border-line px-3 py-1.5 text-xs">Keep it</button><button onClick={() => { setConfirmCancel(false); void run(ctx.cancel()); }} className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white">Cancel game</button></span></div>}
+      {(err || error) && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-500">{err ?? error}</p>}
       <BookSheet spot={book ? { id: g.spot_id, name: g.spot_name, price_toman: g.price_toman } : null} onClose={() => setBook(false)} onDone={() => undefined} />
     </div>
   );
