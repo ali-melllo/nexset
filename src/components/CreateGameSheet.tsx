@@ -51,7 +51,7 @@ export default function CreateGameSheet({ open, spotId, onClose }: { open: boole
         <label className="block text-xs text-mute">Title (optional)<input value={f.title} maxLength={60} onChange={(e) => set("title", e.target.value)} placeholder="Friday night game" className={input} /></label>
         <label className="block text-xs text-mute">Notes (optional)<textarea value={f.notes} maxLength={300} rows={2} onChange={(e) => set("notes", e.target.value)} placeholder="Bring water, shoes with grip…" className={cn(input, "resize-none")} /></label>
         {err && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-500">{err}</p>}
-        <button onClick={() => void submit()} disabled={busy} className="w-full rounded-2xl bg-brand py-3.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Creating…" : "Create game"}</button>
+        <button onClick={() => void submit()} disabled={busy} className="w-full rounded-2xl bg-brand py-3.5 text-nowrap text-sm font-semibold text-white disabled:opacity-60">{busy ? "Creating…" : "Create game"}</button>
         <p className="text-center text-[11px] text-mute">You join your own game automatically and become its host.</p>
       </div>
     </Sheet>

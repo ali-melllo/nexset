@@ -31,11 +31,49 @@ const km = (a: [number, number], b: [number, number]) => {
     Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(d));
 };
+const popup = (s: SpotCard) => {
+  const img = esc(s.image_url ?? artUri(s.id));
+  const name = esc(s.name);
+  const area = esc(s.area);
+  const id = esc(s.id);
+  const env = s.environment === "indoor" ? "Indoor" : "Outdoor";
+  const entry = esc(entryLabel(s.price_toman));
+  const games = s.open_games;
+  const gamesLabel = `${games} game${games === 1 ? "" : "s"}`;
+  const badge =
+    games > 0
+      ? `<span class="absolute right-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white shadow">${gamesLabel}</span>`
+      : "";
 
-const popup = (s: SpotCard) => `<div class="vc-pop"><img src="${esc(s.image_url ?? artUri(s.id))}" alt="${esc(s.name)}"/><div class="vc-pop-body"><div class="vc-pop-title">${esc(s.name)}</div><div class="vc-pop-sub">${esc(s.area)} · ★ ${s.rating}</div>
-<div class="vc-chips"><span>${s.environment === "indoor" ? "Indoor" : "Outdoor"}</span><span>${esc(entryLabel(s.price_toman))}</span><span class="alt">${s.open_games} game${s.open_games === 1 ? "" : "s"}</span></div>
-<div class="vc-acts"><button class="mk" data-act="create" data-id="${esc(s.id)}">Create game</button><button data-act="open" data-id="${esc(s.id)}">Details</button><a class="go" href="${navUrl(s.lat, s.lng)}" target="_blank" rel="noopener">Navigate</a></div></div></div>`;
-
+  return `
+<div class="w-[17rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-surface text-ink shadow-2xl">
+  <div class="relative h-28 w-full">
+    <img src="${img}" alt="${name}" class="h-full w-full object-cover" />
+    <span class="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-black shadow">${env}</span>
+    ${badge}
+  </div>
+  <div class="space-y-1 p-3">
+    <div class="flex items-baseline justify-between gap-2">
+      <h3 class="truncate text-sm font-bold leading-tight">${name}</h3>
+      <span class="shrink-0 text-xs font-semibold">★ ${s.rating}</span>
+    </div>
+    <p class="truncate text-[11px] text-mute">${area} · ${entry}</p>
+    <div class="mt-2 grid grid-cols-3 gap-1.5">
+      <button type="button" data-act="create" data-id="${id}" class="flex items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-[11px] font-semibold text-white active:scale-95">
+        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Game
+      </button>
+      <button type="button" data-act="open" data-id="${id}" class="rounded-lg border border-line py-1.5 text-[11px] font-semibold active:scale-95">
+        Details
+      </button>
+      <a href="${esc(navUrl(s.lat, s.lng))}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 rounded-lg bg-gold py-1.5 text-[11px] font-semibold text-black active:scale-95">
+        <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+        Go
+      </a>
+    </div>
+  </div>
+</div>`;
+};
 const noScrollbar = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 function Spots() {
