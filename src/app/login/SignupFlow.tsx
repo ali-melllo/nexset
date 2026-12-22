@@ -11,7 +11,6 @@ const STEPS = ["Account", "About you", "Your game", "Privacy"];
 const PRIV = [["stats", "Show my stats"], ["teams", "Show my teams"], ["bio", "Show my bio"], ["city", "Show my city"]] as const;
 const field = "w-full rounded-2xl border border-line bg-bg px-4 py-3.5 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 md:text-sm";
 
-// Four short steps, each fits on one screen without scrolling.
 export default function SignupFlow() {
   const { signUp } = useAuth();
   const [step, setStep] = useState(0);
@@ -40,11 +39,24 @@ export default function SignupFlow() {
   };
 
   return (
-    <div>
-      <div className="mb-4 flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>{STEPS.map((l, i) => <span key={l} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= step ? "bg-brand" : "bg-line")} />)}</div>
+    <motion.div layout transition={{ layout: { duration: 0.2, ease: "easeOut" } }}>
+      <div className="mb-3 flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>
+        {STEPS.map((l, i) => (
+          <span key={l} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= step ? "bg-brand" : "bg-line")} />
+        ))}
+      </div>
       <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-mute">Step {step + 1} · {STEPS[step]}</p>
-      <AnimatePresence mode="wait" custom={dir}>
-        <motion.div key={step} custom={dir} initial={{ opacity: 0, x: dir * 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -30 }} transition={{ duration: 0.18 }} className="min-h-56 space-y-3">
+
+      <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+        <motion.div
+          key={step}
+          custom={dir}
+          initial={{ opacity: 0, x: dir * 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: dir * -24 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="space-y-3"
+        >
           {step === 0 && (<>
             <input value={f.username} onChange={(e) => set("username", e.target.value)} autoComplete="username" autoCapitalize="none" placeholder="Username" aria-label="Username" className={field} />
             <div className="relative"><input value={f.password} onChange={(e) => set("password", e.target.value)} type={show ? "text" : "password"} autoComplete="new-password" placeholder="Password (8+ characters)" aria-label="Password" className={cn(field, "pr-12")} />
@@ -64,16 +76,31 @@ export default function SignupFlow() {
           </>)}
           {step === 3 && (<>
             <div className="grid grid-cols-2 gap-2">{PRIV.map(([k, l]) => <button key={k} type="button" role="switch" aria-checked={priv[k]} onClick={() => setPriv({ ...priv, [k]: !priv[k] })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-medium", priv[k] ? "border-brand/50 bg-brand/10" : "border-line text-mute")}>{l}<span className={cn("h-5 w-9 rounded-full p-0.5 transition-colors", priv[k] ? "bg-brand" : "bg-line")}><span className={cn("block size-4 rounded-full bg-white transition-transform", priv[k] && "translate-x-4")} /></span></button>)}</div>
-            <textarea value={f.bio} onChange={(e) => set("bio", e.target.value)} maxLength={140} rows={3} placeholder="A short bio (optional)" aria-label="Bio" className={cn(field, "resize-none")} />
+            <textarea value={f.bio} onChange={(e) => set("bio", e.target.value)} maxLength={140} rows={3} placeholder="A short bio (optional)" aria-label="Bio" className={cn(field, "resize-none max-h-20")} />
           </>)}
         </motion.div>
       </AnimatePresence>
-      {err && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-500">{err}</p>}
-      <div className="mt-4 flex gap-3">
+
+      <AnimatePresence>
+        {err && (
+          <motion.p
+            layout
+            role="alert"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="mt-3 overflow-hidden rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-500"
+          >
+            {err}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <motion.div layout className="mt-4 flex gap-3">
         {step > 0 && <button type="button" onClick={() => go(step - 1)} className="rounded-2xl border border-line px-5 py-3.5 text-sm font-medium">Back</button>}
         {step < 3 ? <button type="button" onClick={() => go(step + 1)} className="flex-1 rounded-2xl bg-brand py-3.5 text-sm font-semibold text-white active:scale-[0.98]">Continue</button>
           : <button type="button" onClick={() => void finish()} disabled={busy} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-sm font-semibold text-white disabled:opacity-60">{busy && <Loader2 size={18} className="animate-spin" />}Create account</button>}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

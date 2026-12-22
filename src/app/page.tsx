@@ -98,7 +98,7 @@ function GamesCarousel({ games, loading, error, onChanged, onActive }: { games: 
   if (loading) return <div role="status" aria-label="Loading games" className="px-4 md:px-10"><Skeleton className="h-42 w-full max-w-md rounded-3xl" /></div>;
   if (error) return <p role="alert" className="mx-5 max-w-md rounded-2xl bg-gold/25 p-3 text-xs md:mx-10">{error}</p>;
   if (games.length === 0) return (
-    <div className="mx-4 max-w-md rounded-3xl border border-line/60 bg-surface/70 p-4 text-center shadow-xl backdrop-blur-xl md:mx-10">
+    <div className="mx-4 max-w-md rounded-3xl flex flex-col justify-center items-center bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl p-4 text-center h-40 backdrop-blur-xl md:mx-10">
       <p className="font-semibold">No games yet</p><p className="mt-0.5 text-xs text-mute">Be the first to create one and invite the crew.</p>
       <Link href="/games" className="mt-3 inline-flex h-10 items-center rounded-full bg-gold px-6 text-sm font-semibold text-black active:scale-95">Create a game</Link>
     </div>

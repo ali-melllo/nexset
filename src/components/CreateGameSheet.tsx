@@ -35,7 +35,7 @@ export default function CreateGameSheet({ open, spotId, onClose }: { open: boole
   const today = ymd(new Date()), last = ymd(new Date(Date.now() + 60 * 864e5));
   return (
     <Sheet open={open} onClose={onClose} title="Create a game">
-      <div className="space-y-3">
+      <div className="space-y-3 pb-20">
         <label className="block text-xs text-mute">Spot
           <select value={f.spot} onChange={(e) => set("spot", e.target.value)} className={input}><option value="">Choose a spot…</option>{(spots.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.area}</option>)}</select></label>
         <div className="grid grid-cols-2 gap-3">

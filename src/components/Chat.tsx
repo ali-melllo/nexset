@@ -53,7 +53,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             <div ref={end} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="mt-auto flex gap-2">
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={400} placeholder="Ask about the app…" className="min-w-0 flex-1 rounded-2xl border border-line bg-bg px-4 py-3 text-sm outline-none focus:border-brand" />
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={400} placeholder="Ask about the app…" className="min-w-0 flex-1 rounded-2xl border border-line bg-bg px-4 py-3 text-base outline-none focus:border-brand" />
             <button disabled={busy || !text.trim()} aria-label="Send" className="grid size-12 place-items-center rounded-2xl bg-brand text-white disabled:opacity-50"><Send size={18} /></button>
           </form>
         </div>

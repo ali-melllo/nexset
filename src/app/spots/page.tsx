@@ -46,16 +46,19 @@ const popup = (s: SpotCard) => {
       : "";
 
   return `
-<div class="w-[17rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-surface text-ink shadow-2xl">
+<div class="overflow-hidden rounded-2xl relative bg-surface text-ink shadow-2xl">
+  <div className="absolute w-full z-20 bottom-0 h-20 rounded-t-2xl bg-linear-to-t from-bg to-transparent" />
+
   <div class="relative h-28 w-full">
     <img src="${img}" alt="${name}" class="h-full w-full object-cover" />
+
     <span class="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-black shadow">${env}</span>
     ${badge}
   </div>
   <div class="space-y-1 p-3">
     <div class="flex items-baseline justify-between gap-2">
       <h3 class="truncate text-sm font-bold leading-tight">${name}</h3>
-      <span class="shrink-0 text-xs font-semibold">★ ${s.rating}</span>
+      <span class="shrink-0 text-gold text-xs font-semibold">★ ${s.rating}</span>
     </div>
     <p class="truncate text-[11px] text-mute">${area} · ${entry}</p>
     <div class="mt-2 grid grid-cols-3 gap-1.5">
