@@ -38,8 +38,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <Sheet open={open} onClose={() => setOpen(false)} title="Assistant">
-        <div className="flex h-[55dvh] flex-col">
-          <div className="flex flex-col space-y-2 overflow-y-auto pr-1 w-full" aria-live="polite">
+        <div className="flex h-[55dvh] flex-col scrollbar-none [&::-webkit-scrollbar]:hidden">
+          <div className="flex flex-col space-y-2 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden pr-1 w-full" aria-live="polite">
             {msgs.map((m, i) =>
               <TypingAnimation
                 duration={30}

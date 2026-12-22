@@ -19,7 +19,7 @@ export default function Explore() {
   const cur = EXPLORE[active];
   const open = (i: number) => { const it = EXPLORE[i]; if (it.action === "chat") chat.open(); else if (!it.soon) router.push(it.href); };
   return (
-    <div className="mx-auto max-w-4xl overflow-x-hidden">
+    <div className="mx-auto w-full  overflow-x-hidden">
       <h1 className="text-2xl font-bold">Explore</h1>
       <p className="my-2 text-xs text-mute">Everything the crew has to offer. Swipe the cards, tap the front one to open it.</p>
       <motion.div className="relative mx-auto h-72 max-w-md select-none perspective-[1100px]" style={{ touchAction: "pan-y" }}
@@ -44,15 +44,15 @@ export default function Explore() {
         <button onClick={() => open(active)} disabled={cur.soon} className="flex items-center gap-1 rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40">{cur.soon ? "Coming soon" : "Open"}<ArrowUpRight size={14} /></button>
       </div> */}
       {/* <h2 className="mb-3 mt-8 font-semibold">All sections</h2> */}
-      <AnimatedList delay={120} className="grid gap-2 sm:grid-cols-2 items-stretch">
+      <AnimatedList delay={120} className="grid gap-2 grid-cols-1 sm:grid-cols-2 ">
         {EXPLORE.map((it) => {
           const Icon = it.Icon;
           const body = (<>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: `linear-gradient(135deg, ${it.from}, ${it.to})` }}><Icon size={18} /></span>
+          <span className="grid size-10 shrink-0 e place-items-center rounded-xl text-white" style={{ background: `linear-gradient(135deg, ${it.from}, ${it.to})` }}><Icon size={18} /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{it.title}</span><span className="block truncate text-xs text-mute">{it.blurb}</span></span>
             {it.soon ? <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-mute">Soon</span> : <ArrowUpRight size={16} className="text-mute" />}
             </>);
-          if (it.action === "chat") return <button key={it.id} onClick={chat.open} className={cn(CARD, "flex items-center gap-3 py-5! p-3 text-left")}>{body}</button>;
+          if (it.action === "chat") return <button key={it.id} onClick={chat.open} className={cn(CARD, "flex w-full items-center gap-3 py-5! p-3 text-left")}>{body}</button>;
           return it.soon ? <div key={it.id} className={cn(CARD, "flex items-center gap-3 py-5! p-3 opacity-60")}>{body}</div> : <Link key={it.id} href={it.href} className={cn(CARD, "flex items-center gap-3 py-5! p-3")}>{body}</Link>;
         })}
       </AnimatedList>

@@ -41,18 +41,51 @@ function useIsDark() {
   return dark;
 }
 
-const badgeHtml = (n?: number) =>
-  n && n > 0
-    ? `<span style="position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;border-radius:999px;background:#ffd21f;color:#000;font:700 11px/18px system-ui,sans-serif;text-align:center;padding:0 4px;box-shadow:0 1px 4px rgba(0,0,0,.35)">${n}</span>`
-    : "";
+/* ---- custom pin ---- */
+const pinCss = `
+.vc-pin { background: transparent !important; border: none !important; }
+.vc-pin-inner {
+  position: relative;
+  width: 36px;
+  height: 46px;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+  transform-origin: 50% 100%;
+  transition: transform 150ms ease;
+}
+.vc-pin-inner:hover { transform: scale(1.08); }
+.vc-pin-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #ffd21f;
+  color: #000;
+  font: 800 11px/20px system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg, #fff), 0 2px 6px rgba(0,0,0,.3);
+}
+`;
+
+const pinHtml = (badge?: number) => badge &&  badge > 0 ? `
+<div class="vc-pin-inner">
+  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46" aria-hidden="true">
+    <path d="M18 1 C8.06 1 1 8.06 1 18 C1 29 15 41 18 45 C21 41 35 29 35 18 C35 8.06 27.94 1 18 1 Z"
+          fill="#1f5fd1" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="18" cy="18" r="7.5" fill="white"/>
+    <circle cx="18" cy="18" r="3.2" fill="#1f5fd1"/>
+  </svg>
+</div>`:`<span class="vc-pin-badge">${badge}</span>`;
 
 const iconFor = (L: typeof import("leaflet"), badge?: number) =>
   L.divIcon({
     className: "vc-pin",
-    html: `<span><i>🏐</i>${badgeHtml(badge)}</span>`,
-    iconSize: [40, 40],
-    iconAnchor: [20, 40],
-    popupAnchor: [0, -38],
+    html: pinHtml(badge),
+    iconSize: [36, 46],
+    iconAnchor: [18, 45],
+    popupAnchor: [0, -50],
   });
 
 const LeafletMap = forwardRef<
@@ -258,12 +291,15 @@ const LeafletMap = forwardRef<
   );
 
   return (
-    <div
-      ref={elRef}
-      role="region"
-      aria-label={label}
-      className={cn("z-0", className)}
-    />
+    <>
+      <style dangerouslySetInnerHTML={{ __html: pinCss }} />
+      <div
+        ref={elRef}
+        role="region"
+        aria-label={label}
+        className={cn("z-0", className)}
+      />
+    </>
   );
 });
 
