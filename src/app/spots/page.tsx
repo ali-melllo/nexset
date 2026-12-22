@@ -14,7 +14,6 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import Skeleton from "@/components/Skeleton";
-import { HeadingSkeleton } from "@/components/Skeletons";
 import { artUri } from "@/lib/art";
 import { useQuery, withDb } from "@/lib/data";
 import { entryLabel, navUrl, useLive, type SpotCard } from "@/lib/games";
@@ -78,6 +77,74 @@ const popup = (s: SpotCard) => {
 </div>`;
 };
 const noScrollbar = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+/* Skeleton that mirrors the real Spots layout: top search/filters card,
+   full-screen map placeholder, bottom carousel of spot cards. */
+function SpotsSkeleton() {
+  return (
+    <div className="fixed inset-0 isolate overflow-hidden bg-bg">
+      {/* Map placeholder */}
+      <div className="absolute inset-0 grid place-items-center">
+        {/* <Skeleton className="absolute inset-0 rounded-none" /> */}
+        {/* subtle pin placeholders scattered like real markers */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <Skeleton className="absolute left-[22%] top-[30%] size-9 rounded-full" />
+          <Skeleton className="absolute left-[58%] top-[24%] size-9 rounded-full" />
+          <Skeleton className="absolute left-[43%] top-[44%] size-9 rounded-full" />
+          <Skeleton className="absolute left-[70%] top-[52%] size-9 rounded-full" />
+          <Skeleton className="absolute left-[30%] top-[54%] size-9 rounded-full" />
+        </div>
+      </div>
+
+      {/* Top overlay skeleton — matches the search+filters card */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="mx-auto max-w-3xl space-y-2 rounded-2xl border border-line bg-bg/85 p-3 shadow-xl backdrop-blur-xl">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-10 flex-1 rounded-xl" />
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+          </div>
+          <div className="flex gap-2 overflow-hidden">
+            <Skeleton className="h-8 w-28 shrink-0 rounded-full" />
+            <Skeleton className="h-8 w-24 shrink-0 rounded-full" />
+            <Skeleton className="h-8 w-24 shrink-0 rounded-full" />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom carousel skeleton — matches the 3-across spot cards */}
+      <div className=" pointer-events-none w-full absolute inset-x-0 bottom-3 z-20 pb-[calc(5rem+env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full px-3">
+          <div className=" flex w-full gap-3 overflow-hidden">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className={cn(
+                  CARD,
+                  "flex h-30 shrink-0 w-full overflow-hidden pl-0 sm:basis-1/2 lg:basis-1/3",
+                  i === 1 && "hidden sm:flex",
+                  i === 2 && "hidden lg:flex"
+                )}
+              >
+                <Skeleton className="h-full w-24 shrink-0 rounded-none" />
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5">
+                  <Skeleton className="h-4 w-3/4 rounded-md" />
+                  <Skeleton className="h-3 w-1/2 rounded-md" />
+                  <Skeleton className="h-3 w-2/3 rounded-md" />
+                  <div className="mt-auto grid grid-cols-3 gap-1.5 pt-2">
+                    <Skeleton className="h-6 rounded-lg" />
+                    <Skeleton className="h-6 rounded-lg" />
+                    <Skeleton className="h-6 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Spots() {
   const router = useRouter();
@@ -153,16 +220,7 @@ function Spots() {
     else navigator.geolocation.getCurrentPosition((p) => setMe([p.coords.latitude, p.coords.longitude]));
   };
 
-  if (q.loading) {
-    return (
-      <div className="fixed inset-0 grid place-items-center bg-bg p-4">
-        <div className="w-full max-w-4xl">
-          <HeadingSkeleton />
-          <Skeleton className="mt-4 h-[50dvh] rounded-3xl" />
-        </div>
-      </div>
-    );
-  }
+  if (q.loading) return <SpotsSkeleton />;
 
   return (
     <div className="fixed inset-0 isolate overflow-hidden bg-bg">
@@ -243,24 +301,6 @@ function Spots() {
           </p>
         )}
       </div>
-
-      {/* Pills above the carousel */}
-      {/* <div className="pointer-events-none absolute inset-x-0 bottom-[calc(15rem+env(safe-area-inset-bottom))] z-20 px-3">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
-          <div className="pointer-events-auto flex items-center gap-2">
-            <span className="rounded-full border border-line bg-bg/85 px-3 py-1.5 text-[11px] font-semibold backdrop-blur">
-              {me ? "Closest first" : "All spots"} · {list.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setBookings(true)}
-              className="pointer-events-auto rounded-full border border-line bg-bg/85 px-3 py-1.5 text-[11px] font-semibold backdrop-blur active:scale-95"
-            >
-              My bookings
-            </button>
-          </div>
-        </div>
-      </div> */}
 
       {/* Bottom carousel */}
       <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 pb-[calc(5rem+env(safe-area-inset-bottom))]">
@@ -391,13 +431,7 @@ function Spots() {
 
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <div className="fixed inset-0 grid place-items-center bg-bg">
-          <HeadingSkeleton />
-        </div>
-      }
-    >
+    <Suspense fallback={<SpotsSkeleton />}>
       <Spots />
     </Suspense>
   );

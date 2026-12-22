@@ -17,7 +17,7 @@ const FEE = 500000, MIN = 6, MAX = 14;
 const ROLES = ["Setter", "Outside Hitter", "Opposite", "Middle Blocker", "Libero", "Flexible"];
 const COLORS = ["#1f5fd1", "#f5b800", "#16a34a", "#db2777", "#7c3aed", "#0891b2", "#ea580c", "#475569"];
 const STEPS = ["Manager", "Team", "Players", "Payment"];
-const input = "mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none focus:border-brand";
+const input = "mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-base text-ink outline-none focus:border-brand";
 
 function PayCard({ amount, ref_ }: { amount: number; ref_?: string }) {
   return (
