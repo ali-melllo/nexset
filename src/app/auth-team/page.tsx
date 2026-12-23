@@ -141,7 +141,7 @@ export default function AuthTeam() {
                 return (
                   <li key={`${m.player_id ?? "manual"}-${i}`} className="flex items-center gap-2">
                     <span className="w-6 text-center text-xs text-mute">{i + 1}</span>
-                    {prof ? <Avatar p={prof} size={30} /> : <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-line text-xs font-semibold">{m.name[0]?.toUpperCase()}</span>}
+                    {prof ? <Avatar p={prof} size={30} /> : <span className="grid size-7.5 shrink-0 place-items-center rounded-full bg-line text-xs font-semibold">{m.name[0]?.toUpperCase()}</span>}
                     <span className="min-w-0 flex-1 text-sm"><span className="block truncate font-medium">{m.name}</span><span className={cn("text-[10px] font-semibold uppercase", m.player_id ? "text-brand" : "text-mute")}>{m.player_id ? "Profile" : "Manual"}</span></span>
                     <select value={m.role} aria-label={`Role of ${m.name}`} onChange={(e) => setMembers(members.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} className="w-28 rounded-xl border border-line bg-bg px-2 py-2.5 text-xs text-ink">{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
                     <button type="button" aria-label={`Remove ${m.name}`} onClick={() => setMembers(members.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-full text-mute"><X size={16} /></button>
