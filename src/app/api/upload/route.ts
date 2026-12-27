@@ -15,9 +15,9 @@ export async function POST(req: Request) {
   if (!(await allow(sb, `upload:${who.playerId}`, 30, 3600))) return bad("Too many uploads. Try again later.", 429);
   let form: FormData; try { form = await req.formData(); } catch { return bad("Bad request."); }
   const file = form.get("file"), kind = String(form.get("kind") ?? "");
-  if (kind !== "avatar" && kind !== "gallery") return bad("Unknown upload type.");
+  if (kind !== "avatar" && kind !== "gallery" && kind !== "story") return bad("Unknown upload type.");
   if (!(file instanceof File)) return bad("No file received.");
-  if (file.size < 1 || file.size > MAX_BYTES) return bad("Images must be 100 KB or smaller.");
+  if (file.size < 1 || file.size > (kind === "story" ? 500 * 1024 : MAX_BYTES)) return bad(kind === "story" ? "Stories must be 500 KB or smaller." : "Images must be 100 KB or smaller.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniff(bytes); // checked before anything is stored
   if (!type) return bad("Only real JPEG, PNG or WebP images are allowed.");
@@ -31,6 +31,9 @@ export async function POST(req: Request) {
   if (kind === "avatar") {
     const { error } = await sb.from("players").update({ avatar_url: url }).eq("id", who.playerId);
     if (error) return bad("Could not save your photo.", 500);
+  } else if (kind === "story") {
+    const { error } = await sb.from("stories").insert({ url, player_id: who.playerId });
+    if (error) return bad("Could not save your story.", 500);
   } else {
     const { error } = await sb.from("gallery_images").insert({ url, caption: String(form.get("caption") ?? "").trim().slice(0, 80), game: String(form.get("game") ?? "").trim().slice(0, 50), player_id: who.playerId });
     if (error) return bad("Could not save your photo.", 500);

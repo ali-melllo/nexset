@@ -1,4 +1,8 @@
 "use client";
+import Media from "@/components/Media";
+import { tr } from "@/lib/i18n";
+import CardPhotos from "@/components/CardPhotos";
+import { useT } from "@/lib/useT";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,7 +53,7 @@ const popup = (s: SpotCard) => {
   <div className="absolute w-full z-20 bottom-0 h-20 rounded-t-2xl bg-linear-to-t from-bg to-transparent" />
 
   <div class="relative h-28 w-full">
-    <img src="${img}" alt="${name}" class="h-full w-full object-cover" />
+    <Media decoding="async" src="${img}" alt="${name}" class="h-full w-full object-cover" />
 
     <span class="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-black shadow">${env}</span>
     ${badge}
@@ -63,14 +67,14 @@ const popup = (s: SpotCard) => {
     <div class="mt-2 grid grid-cols-3 gap-1.5">
       <button type="button" data-act="create" data-id="${id}" class="flex items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-[11px] font-semibold text-white active:scale-95">
         <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Game
+        ${esc(tr(document.documentElement.lang, "Game"))}
       </button>
       <button type="button" data-act="open" data-id="${id}" class="rounded-lg border border-line py-1.5 text-[11px] font-semibold active:scale-95">
-        Details
+        ${esc(tr(document.documentElement.lang, "Details"))}
       </button>
       <a href="${esc(navUrl(s.lat, s.lng))}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 rounded-lg bg-gold py-1.5 text-[11px] font-semibold text-black active:scale-95">
         <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
-        Go
+        ${esc(tr(document.documentElement.lang, "Go"))}
       </a>
     </div>
   </div>
@@ -147,6 +151,9 @@ function SpotsSkeleton() {
 }
 
 function Spots() {
+  const tq = useT();
+  const tl = useT();
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const focus = params.get("spot");
@@ -231,7 +238,7 @@ function Spots() {
           pins={pins}
           onAction={onAction}
           className="h-full w-full"
-          label="Map of volleyball spots in Tehran"
+          label={tq("Map of volleyball spots in Tehran")}
         />
       </div>
 
@@ -240,12 +247,12 @@ function Spots() {
         <div className="pointer-events-auto mx-auto max-w-3xl space-y-2 rounded-2xl border border-line bg-bg/85 p-3 shadow-xl backdrop-blur-xl">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
-              <SearchBar value={search} onChange={setSearch} placeholder="Search spots, areas…" />
+              <SearchBar value={search} onChange={setSearch} placeholder={t("Search spots, areas…")} />
             </div>
             <button
               type="button"
               onClick={() => void locate()}
-              aria-label="Near me"
+              aria-label={tq("Near me")}
               className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink active:scale-95"
             >
               <LocateFixed size={16} />
@@ -253,7 +260,7 @@ function Spots() {
             <button
               type="button"
               onClick={() => setCreate(null)}
-              aria-label="Create game"
+              aria-label={tq("Create game")}
               className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95"
             >
               <Plus size={18} />
@@ -263,7 +270,7 @@ function Spots() {
           <div className={`flex gap-2 overflow-x-auto pb-0.5 ${noScrollbar}`}>
             <div className="shrink-0">
               <Chips
-                label="Place"
+                label={tq("Place")}
                 value={env}
                 onChange={setEnv}
                 options={[["", "Any place"], ["indoor", "Indoor"], ["outdoor", "Outdoor"]]}
@@ -271,7 +278,7 @@ function Spots() {
             </div>
             <div className="shrink-0">
               <Chips
-                label="Entry"
+                label={tq("Entry")}
                 value={entry}
                 onChange={setEntry}
                 options={[["", "Any entry"], ["free", "Free"], ["paid", "Paid entry"]]}
@@ -279,10 +286,10 @@ function Spots() {
             </div>
             <div className="shrink-0">
               <Chips
-                label="Games"
+                label={tq("Games")}
                 value={hasGames}
                 onChange={setHasGames}
-                options={[["", "All spots"], ["1", "With a game"]]}
+                options={[["", t("All spots")], ["1", t("With a game")]]}
               />
             </div>
           </div>
@@ -307,7 +314,7 @@ function Spots() {
         <div className="pointer-events-auto mx-auto max-w-5xl px-3">
           {list.length === 0 ? (
             <p className="mx-auto max-w-sm rounded-2xl border border-line bg-surface/95 p-4 text-center text-sm text-mute shadow-xl backdrop-blur">
-              No spots match these filters.
+              {t("No spots match these filters.")}
             </p>
           ) : (
             <Carousel opts={{ align: "start", dragFree: true, containScroll: "trimSnaps" }} className="w-full">
@@ -317,7 +324,7 @@ function Spots() {
                     key={s.id}
                     className="basis-[86%] pl-3 sm:basis-1/2 lg:basis-1/3"
                   >
-                    <div className={cn(CARD, "flex h-30 overflow-hidden")}>
+                    <div data-tilt className={cn(CARD, "flex h-30 overflow-hidden")}>
                       <button
                         type="button"
                         onClick={() => show(s.id)}
@@ -325,11 +332,7 @@ function Spots() {
                         className="relative h-full w-24 shrink-0"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={s.image_url ?? artUri(s.id)}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
+                        <CardPhotos images={s.images} fallback={s.image_url ?? artUri(s.id)} />
                         {s.open_games > 0 && (
                           <span className="absolute left-1.5 top-1.5">
                             <Pill tone="gold">{s.open_games}</Pill>
@@ -364,16 +367,16 @@ function Spots() {
                             className="flex items-center justify-center gap-1 rounded-lg border border-line py-1.5 text-[10px] font-semibold"
                           >
                             <MapPin size={13} />
-                            Map
+                            {tl("Map")}
                           </button>
-                          <button
+                          {s.open_games > 0 ? <Link href={`/spots/${s.id}`} className="flex items-center justify-center rounded-lg bg-brand py-1.5 text-[10px] font-semibold text-white">{t("Join")}</Link> : <button
                             type="button"
                             onClick={() => setCreate(s.id)}
                             className="flex items-center justify-center gap-1 rounded-lg bg-brand py-1.5 text-[10px] font-semibold text-white"
                           >
                             <Plus size={13} />
-                            Game
-                          </button>
+                            {t("Game")}
+                          </button>}
                           <a
                             href={navUrl(s.lat, s.lng)}
                             target="_blank"
@@ -405,7 +408,7 @@ function Spots() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-semibold">My bookings</h3>
+              <h3 className="font-semibold">{t("My bookings")}</h3>
               <button
                 type="button"
                 onClick={() => setBookings(false)}

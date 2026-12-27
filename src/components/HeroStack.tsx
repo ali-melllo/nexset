@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
@@ -11,6 +13,7 @@ const TAP_MOVE = 8;    // px a pointer may drift and still count as a tap
 const TAP_TIME = 600;  // ms max tap duration
 
 function StackCard({ item, depth, total, onFlick, onTap }: { item: ExploreItem; depth: number; total: number; onFlick: (d: 1 | -1) => void; onTap: () => void }) {
+  const t = useT();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-220, 220], [-14, 14]);
   const top = depth === 0;
@@ -97,7 +100,7 @@ function StackCard({ item, depth, total, onFlick, onTap }: { item: ExploreItem; 
       {item.soon ? (
         <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-white/15 backdrop-blur">
           <span className="size-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_2px_rgba(251,191,36,.6)]" />
-          Soon
+          {t("Soon")}
         </span>
       ) : (
         <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm transition-all duration-200 group-hover:bg-white/25 group-hover:ring-white/45 group-active:scale-90">
@@ -110,6 +113,7 @@ function StackCard({ item, depth, total, onFlick, onTap }: { item: ExploreItem; 
 
 // 3D card stack: drag the top card sideways to send it to the back. Tap the top card to open its page.
 export default function HeroStack() {
+  const tq = useT();
   const router = useRouter();
   const [active, setActive] = useState(0);
   const [note, setNote] = useState<string | null>(null);
@@ -121,14 +125,14 @@ export default function HeroStack() {
     router.push(it.href);
   };
   return (
-    <div role="group" aria-label="Quick links" className="pt-8">
+    <div role="group" aria-label={tq("Quick links")} className="pt-8">
       <div className="relative h-24 perspective-[900px]">
         {ITEMS.map((it, i) => <StackCard key={it.id} item={it} depth={(i - active + n) % n} total={n} onFlick={(d) => setActive((a) => (a + d + n) % n)} onTap={() => pick(i)} />)}
       </div>
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
         {ITEMS.map((it, i) => <span key={it.id} className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />)}
       </div>
-      <p className="mt-1 h-4 text-center text-[11px]" role="status">{note}</p>
+      <p className="mt-1 h-4 text-center text-[11px]" role="status"><T>{note}</T></p>
     </div>
   );
 }

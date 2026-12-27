@@ -9,12 +9,12 @@ const e = process.env;
 // Two ways to store files, chosen by which variables you fill in:
 //  1. Supabase Storage (recommended, simplest): only needs STORAGE_BUCKET + SUPABASE_SERVICE_ROLE_KEY.
 //  2. Any S3 compatible service (AWS S3, Cloudflare R2, ...): S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_ENDPOINT, S3_PUBLIC_URL.
-const useS3 = () => Boolean(e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY && e.S3_PUBLIC_URL);
+const isS3 = () => Boolean(e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY && e.S3_PUBLIC_URL);
 const bucket = () => e.STORAGE_BUCKET || e.S3_BUCKET || "";
 
 // Returns the names of the variables that are missing (empty list = ready).
 export function storageMissing(): string[] {
-  if (useS3()) return [];
+  if (isS3()) return [];
   const miss: string[] = [];
   if (!e.STORAGE_BUCKET) miss.push("STORAGE_BUCKET");
   if (!e.NEXT_PUBLIC_SUPABASE_URL) miss.push("NEXT_PUBLIC_SUPABASE_URL");
@@ -23,7 +23,7 @@ export function storageMissing(): string[] {
 }
 
 export const publicUrl = (key: string) =>
-  useS3() ? `${(e.S3_PUBLIC_URL ?? "").replace(/\/$/, "")}/${key}` : `${(e.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/${bucket()}/${key}`;
+  isS3() ? `${(e.S3_PUBLIC_URL ?? "").replace(/\/$/, "")}/${key}` : `${(e.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/${bucket()}/${key}`;
 
 // Magic bytes: the real file type, not what the browser claims.
 export function sniff(b: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
@@ -35,7 +35,7 @@ export function sniff(b: Uint8Array): "image/jpeg" | "image/png" | "image/webp" 
 
 // Uploads on the server (no presigned URL, so no browser CORS or signature problems). Returns an error message or null.
 export async function putObject(key: string, bytes: Uint8Array, type: string): Promise<string | null> {
-  if (useS3()) {
+  if (isS3()) {
     try {
       const c = new S3Client({
         region: e.S3_REGION || "us-east-1", endpoint: e.S3_ENDPOINT || undefined, forcePathStyle: e.S3_FORCE_PATH_STYLE === "true",

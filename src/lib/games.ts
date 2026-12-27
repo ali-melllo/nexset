@@ -12,7 +12,7 @@ export interface Score { a: number; b: number; set: number; sets: { a: number; b
 export type GameStatus = "open" | "live" | "finished" | "cancelled";
 export interface SpotCard {
   id: string; name: string; area: string; description: string; lat: number; lng: number; image_url: string | null; courts: number; surface: string; hours: string; price: string; rating: number;
-  features: string[]; price_toman: number; environment: "indoor" | "outdoor"; entry: "free" | "paid"; open_games: number; next_game_at: string | null;
+  features: string[]; price_toman: number; environment: "indoor" | "outdoor"; entry: "free" | "paid"; open_games: number; next_game_at: string | null; images?: string[];
 }
 export interface GameCard {
   id: string; spot_id: string; created_by: string; title: string; notes: string; starts_at: string; ends_at: string; duration_min: number; format: FormatId; max_players: number; status: GameStatus; score: Score; is_active: boolean;
@@ -20,7 +20,7 @@ export interface GameCard {
   entry: "free" | "paid"; players_count: number; joined: boolean; host_name: string | null;
 }
 
-export const FORMAT_PLAYERS: Record<FormatId, number> = { "3v3": 6, "4v4": 8, "6v6": 12 };
+export const FORMAT_PLAYERS: Record<FormatId, number> = { "2v2": 4, "3v3": 6, "4v4": 8, "6v6": 12 };
 export const when = (iso: string) => fmtDate(iso, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 export const entryLabel = (priceToman: number) => (priceToman > 0 ? `Entry ${fmtToman(priceToman)}` : "Free entry");
 export const navUrl = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;

@@ -22,19 +22,31 @@ export const withDb = (fn: (sb: SupabaseClient) => Res): Res =>
   supabase ? fn(supabase) : Promise.resolve({ data: null, error: { message: NOT_CONFIGURED } });
 
 // Small fetch hook: `key` decides when the query runs again.
+// Identical queries that are in flight at the same moment share one request. reload() is always fresh.
+const inflight = new Map<string, Promise<unknown>>();
+
 export function useQuery<T>(fn: () => Res, key: string) {
   const ref = useRef(fn); ref.current = fn;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [count, setCount] = useState<number | null>(null);
-  const reload = useCallback(async () => {
-    const r = await ref.current();
+  const run = useCallback(async (share: boolean) => {
+    const id = `${key}|${ref.current.toString()}`;
+    let req = share ? (inflight.get(id) as Res | undefined) : undefined;
+    if (!req) {
+      const fresh = Promise.resolve(ref.current());
+      inflight.set(id, fresh);
+      void fresh.finally(() => { if (inflight.get(id) === fresh) inflight.delete(id); }).catch(() => undefined);
+      req = fresh as Res;
+    }
+    const r = await req;
     if (r.error) setError(/relation|schema cache|does not exist|function/i.test(r.error.message) ? "Database not updated yet. Run supabase/schema_v2.sql in the Supabase SQL Editor." : r.error.message);
     else { setData(r.data as T); setCount(r.count ?? null); setError(null); }
     setLoading(false);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { void reload(); }, [reload]);
+  const reload = useCallback(() => run(false), [run]);
+  useEffect(() => { void run(true); }, [run]);
   return { data, error, loading, reload, count };
 }
 

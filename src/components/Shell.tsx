@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -36,30 +38,32 @@ function useReveal() {
 }
 
 function Inner({ children }: { children: React.ReactNode }) {
+  const tq = useT();
   const path = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const { error } = useStore();
   useReveal();
+  const tx = useT();
   const active = (h: string) => { const n = NAV.find((x) => x.href === h); return n ? isActive(path, n) : false; };
   const toggle = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
   const themeBtn = (
-    <button onClick={toggle} className="rounded-full border border-line p-2.5 text-mute hover:text-ink" aria-label="Toggle theme"><Sun size={18} className="hidden dark:block" /><Moon size={18} className="dark:hidden" /></button>
+    <button onClick={toggle} className="rounded-full border border-line p-2.5 text-mute hover:text-ink" aria-label={tq("Toggle theme")}><Sun size={18} className="hidden dark:block" /><Moon size={18} className="dark:hidden" /></button>
   );
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface p-5 md:flex">
+      <aside className="fixed inset-y-0 start-0 hidden w-60 flex-col border-e border-line bg-surface p-5 md:flex">
         <div className="mb-8 flex items-center gap-2 text-xl font-bold"><BallMark size={30} />{BRAND.name}</div>
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.map(({ href, label, Icon }) => (
             <Link key={href} href={href} className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${active(href) ? "text-white" : "text-mute hover:text-ink"}`}>
               {active(href) && <motion.span layoutId="side-pill" className="absolute inset-0 rounded-xl bg-brand" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-              <Icon size={18} className="relative" /><span className="relative">{label}</span>
+              <Icon size={18} className="relative" /><span className="relative">{tx(label)}</span>
             </Link>
           ))}
         </nav>
         <div className="flex items-center justify-between gap-2"><UserMenu up />{themeBtn}</div>
       </aside>
-      <header className={`sticky z-50 backdrop-blur-2xl top-0 pb-4 ${path === "/spots" ? "hidden" : "flex"} items-center justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] md:justify-end md:px-8 md:pt-4`}>
+      <header className={`sticky z-50 backdrop-blur-2xl top-0 pb-4 ${path === "/spots" ? "hidden" : "flex"} items-center justify-between gap-2 px-4 md:ms-60 pt-[calc(env(safe-area-inset-top)+1rem)] md:justify-end md:px-8 md:pt-4`}>
         <div className="flex items-center text-lg gap-2 font-extrabold md:hidden">
           <Image
             alt={"volleyball"}
@@ -85,9 +89,9 @@ function Inner({ children }: { children: React.ReactNode }) {
 
         </div>
       </header>
-      <main className={cn(path === "/" && "px-0! pt-0!", "px-4 pb-28 pt-4 md:ml-60 md:px-8 md:pb-10")}>
-        {error && <p role="alert" className="mb-3 rounded-xl bg-gold/25 p-3 text-sm">{error}</p>}
-        {children}
+      <main className={cn(path === "/" && "px-0! pt-0!", "px-4 pb-28 pt-4 md:ms-60 md:px-8 md:pb-10")}>
+        {error && <p role="alert" className="mb-3 rounded-xl bg-gold/25 p-3 text-sm"><T>{error}</T></p>}
+        <div className={cn(path !== "/" && path !== "/spots" && "mx-auto w-full max-w-6xl")}>{children}</div>
       </main>
     </div>
   );

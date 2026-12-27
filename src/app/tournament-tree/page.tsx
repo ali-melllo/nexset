@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
@@ -26,6 +28,8 @@ function MatchCard({ m, teams }: { m: MatchRow; teams: Record<string, TeamRow> }
 }
 
 export default function TournamentTree() {
+  const tl = useT();
+  const tz = useT();
   const [ev, setEv] = useState<string | null>(null);
   useEffect(() => { setEv(new URLSearchParams(window.location.search).get("event") ?? ""); }, []);
   const tn = useQuery<TournamentRow[]>(() => withDb((sb) => (ev ? sb.from("tournaments").select("*").eq("event_id", ev).order("id") : sb.from("tournaments").select("*").order("id"))), `tn-${ev}`);
@@ -36,9 +40,9 @@ export default function TournamentTree() {
   const err = tn.error ?? mt.error ?? tm.error;
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-bold">Tournament tree</h1>
-      <p className="mb-4 text-sm text-mute">{ev ? "The bracket for this event: its teams, matches and champion." : "Brackets and results, for watching what is happening."}{ev && <> <Link href="/tournament-tree" className="text-brand">Show all tournaments</Link></>}</p>
-      {err && <p role="alert" className="rounded-xl bg-gold/25 p-3 text-sm">{err}</p>}
+      <h1 className="text-2xl font-bold">{tz("Tournament tree")}</h1>
+      <p className="mb-4 text-sm text-mute">{ev ? "The bracket for this event: its teams, matches and champion." : "Brackets and results, for watching what is happening."}{ev && <> <Link href="/tournament-tree" className="text-brand">{tz("Show all tournaments")}</Link></>}</p>
+      {err && <p role="alert" className="rounded-xl bg-gold/25 p-3 text-sm"><T>{err}</T></p>}
       {!err && (tn.data ?? []).length === 0 && <p className="text-sm text-mute">{ev ? "The bracket for this event has not been published yet." : "No tournaments yet."}</p>}
       {(tn.data ?? []).map((t) => {
         const ms = (mt.data ?? []).filter((m) => m.tournament_id === t.id);
@@ -48,7 +52,7 @@ export default function TournamentTree() {
         return (
           <section key={t.id} className="mb-10">
             <div className="mb-3 flex items-center gap-3"><h2 className="text-lg font-bold">{t.name}</h2><span className="rounded-full border border-line px-2.5 py-0.5 text-[10px] font-semibold uppercase text-mute">{t.status}</span></div>
-            {champ && <div className="mb-3 flex items-center gap-3 rounded-2xl p-3 text-white" style={{ background: `linear-gradient(135deg, ${champ.color}, #0b0b0e 130%)` }}><Trophy className="text-gold" /><span className="text-sm">Champion: <b>{champ.name}</b></span></div>}
+            {champ && <div className="mb-3 flex items-center gap-3 rounded-2xl p-3 text-white" style={{ background: `linear-gradient(135deg, ${champ.color}, #0b0b0e 130%)` }}><Trophy className="text-gold" /><span className="text-sm">{tl("Champion:")}{" "}<b>{champ.name}</b></span></div>}
             <div className="flex min-h-[24rem] gap-6 overflow-x-auto pb-2 pr-2">
               {rounds.map((r, ri) => {
                 const last = ri === rounds.length - 1;

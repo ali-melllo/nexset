@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/useT";
 import Link from "next/link";
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -11,19 +12,22 @@ import { CARD } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 export default function Players() {
+  const tq = useT();
+  const tl = useT();
+  const tz = useT();
   const [search, setSearch] = useState(""), [role, setRole] = useState("");
   const q = usePaged<Player & { username: string | null; country?: string }>({ table: "players", cols: ["name", "username", "full_name", "city", "nick"], search, eq: { role }, order: "name", size: 8 });
-  if (q.loading && !q.data) return <div className="mx-auto max-w-4xl"><HeadingSkeleton /><div className="mt-4"><GridSkeleton count={6} /></div></div>;
+  if (q.loading && !q.data) return <div className="mx-auto max-w-4xl xl:max-w-6xl"><HeadingSkeleton /><div className="mt-4"><GridSkeleton count={6} /></div></div>;
   const rows = q.data ?? [];
   return (
-    <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-bold">The crew</h1>
+    <div className="mx-auto max-w-4xl xl:max-w-6xl">
+      <h1 className="text-2xl font-bold">{tz("The crew")}</h1>
       <p className="mb-4 text-sm text-mute">{q.count ?? rows.length} players. Tap a card to open the public profile.</p>
-      <div className="mb-4 space-y-2"><SearchBar value={search} onChange={setSearch} placeholder="Search name, username or city…" />
-        <Chips label="Role" value={role} onChange={setRole} options={[["", "All roles"], ["Setter", "Setter"], ["Outside Hitter", "Outside"], ["Opposite", "Opposite"], ["Middle Blocker", "Middle"], ["Libero", "Libero"], ["Flexible", "Flexible"]]} /></div>
+      <div className="mb-4 space-y-2"><SearchBar value={search} onChange={setSearch} placeholder={tl("Search name, username or city…")} />
+        <Chips label={tq("Role")} value={role} onChange={setRole} options={[["", "All roles"], ["Setter", "Setter"], ["Outside Hitter", "Outside"], ["Opposite", "Opposite"], ["Middle Blocker", "Middle"], ["Libero", "Libero"], ["Flexible", "Flexible"]]} /></div>
       {q.error && <p role="alert" className="mb-3 rounded-xl bg-gold/25 p-3 text-sm">{q.error}</p>}
       {rows.length === 0 && !q.error && <p className="text-sm text-mute">{search || role ? "No players match your search." : "No players yet. New members appear here as they sign up."}</p>}
-      <AnimatedList delay={200} className="grid items-stretch gap-3 sm:grid-cols-2">
+      <AnimatedList delay={200} className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((p) => {
           const body = (<>
             <span className="absolute right-3 top-1 text-6xl font-bold opacity-10" style={{ color: p.color }}>{p.number}</span>

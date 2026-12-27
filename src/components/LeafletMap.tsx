@@ -119,6 +119,7 @@ const LeafletMap = forwardRef<
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const layerRef = useRef<TileLayer | null>(null);
+  const drawRef = useRef<(() => void) | null>(null);
   const groupRef = useRef<LayerGroup | null>(null);
   const markersRef = useRef<Map<string, Marker>>(new Map());
   const meRef = useRef<CircleMarker | null>(null);
@@ -241,7 +242,6 @@ const LeafletMap = forwardRef<
             closeButton: false,
             autoPanPadding: [24, 24],
           });
-        group.addLayer(marker);
         markersRef.current.set(p.id, marker);
       });
 
@@ -251,6 +251,33 @@ const LeafletMap = forwardRef<
           { padding: [56, 56], maxZoom: 14 }
         );
       }
+
+      // Below zoom 15, nearby pins (same 64px cell) are shown as one numbered cluster.
+      const draw = () => {
+        const zoom = map.getZoom();
+        const cells = new Map<string, Marker[]>();
+        // Only pins in (or just outside) the visible area are drawn.
+        const view = map.getBounds().pad(0.5);
+        markersRef.current.forEach((m, id) => {
+          if (!view.contains(m.getLatLng())) return;
+          const pt = map.project(m.getLatLng(), zoom);
+          const key = zoom >= 15 ? id : `${Math.floor(pt.x / 64)}:${Math.floor(pt.y / 64)}`;
+          cells.set(key, [...(cells.get(key) ?? []), m]);
+        });
+        // Change only what differs, so an open popup stays open while the map pans.
+        const keep = new Set<unknown>([...cells.values()].filter((l) => l.length === 1).map((l) => l[0]));
+        group.getLayers().forEach((layer) => { if (!keep.has(layer)) group.removeLayer(layer); });
+        cells.forEach((list) => {
+          if (list.length === 1) { if (!group.hasLayer(list[0])) group.addLayer(list[0]); return; }
+          const bounds = L.latLngBounds(list.map((m) => m.getLatLng()));
+          const icon = L.divIcon({ className: "", iconSize: [40, 40], html: `<span style="display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1f5fd1;color:#fff;font-weight:700;border:3px solid #fff">${list.length}</span>` });
+          group.addLayer(L.marker(bounds.getCenter(), { icon, title: `${list.length} spots` }).on("click", () => map.flyTo(bounds.getCenter(), Math.min(zoom + 3, 16))));
+        });
+      };
+      if (drawRef.current) map.off("moveend", drawRef.current);
+      drawRef.current = draw;
+      map.on("moveend", draw); // fires after zooming too
+      draw();
 
       sigRef.current = sig;
     });

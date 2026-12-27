@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/useT";
 import { NAV, isActive } from "@/config/nav";
 
 function useIsPWA() {
@@ -10,7 +11,7 @@ function useIsPWA() {
   useEffect(() => {
     const mq = window.matchMedia("(display-mode: standalone)");
     const check = () =>
-      setPwa(mq.matches || (window.navigator as any).standalone === true);
+      setPwa(mq.matches || (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
     check();
     mq.addEventListener?.("change", check);
     return () => mq.removeEventListener?.("change", check);
@@ -19,13 +20,14 @@ function useIsPWA() {
 }
 
 export default function BottomNav() {
+  const tq = useT();
   const path = usePathname();
-  const pwa = useIsPWA();
+  const pwa = useIsPWA(), t = useT();
   if (path === "/login" || path === "/restricted") return null;
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={tq("Main")}
       className={`fixed inset-x-0 bottom-0 z-40  bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] shadow-2xl md:hidden ${
         pwa
           ? "pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
@@ -64,7 +66,7 @@ export default function BottomNav() {
                 <Icon size={pwa ? 24 : 20} />
               </motion.span>
               <span className={`relative font-semibold transition-colors ${on ? "text-brand" : "text-mute"}`}>
-                {label}
+                {t(label)}
               </span>
             </Link>
           );

@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Box, Dices, Eraser, Eye, Square } from "lucide-react";
@@ -73,7 +75,7 @@ function Slot({ id, x, y, short, side, p, active, mine, cam, delay, reg, onMove 
           boxShadow: p ? `0 0 16px ${col}aa, inset 0 -4px 8px rgba(0,0,0,.25)` : `inset 0 0 0 1px ${col}55`,
         }}
       />
-      {!p && <span className="absolute inset-0 grid place-items-center text-[11px] font-semibold text-ink/80">{short}</span>}
+      {!p && <span className="absolute inset-0 grid place-items-center text-[11px] font-semibold text-ink/80"><T>{short}</T></span>}
       {p && <span className="absolute left-1/2 top-1/2 h-2.5 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, rgba(0,0,0,.5), transparent)" }} />}
       {p && (
         <div ref={(el) => reg(id, "fig", el)} className="absolute bottom-1/2 left-1/2 -ml-5 w-10" style={upright(cam)}>
@@ -102,6 +104,8 @@ function Rally({ cam }: { cam: Cam }) {
 
 // The 3D court of ONE game. Anyone can take a position (that also joins the game); the host arranges teams.
 export default function Court({ ctx }: { ctx: GameCtx }) {
+  const tq = useT();
+  const tl = useT();
   const { game: g, members, court, me, host: canManage, place, setCourtMap: setCourt } = ctx;
   const reduce = Boolean(useReducedMotion());
   const [on, setOn] = useState(false);
@@ -254,7 +258,7 @@ export default function Court({ ctx }: { ctx: GameCtx }) {
       className={`mx-auto flex max-w-md flex-col gap-2 md:max-w-lg ${fitH ? "" : "h-[calc(100dvh-13rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]"}`}
     >
       <div className="flex items-center z-20 justify-between gap-2">
-        <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Game type, set when the game was confirmed">
+        <div className="flex items-center gap-1.5" role="radiogroup" aria-label={tq("Game type, set when the game was confirmed")}>
           {FORMAT_IDS.map((f) => (
             <button key={f} role="radio" aria-checked={g.format === f} disabled className={`rounded-full px-2.5 py-1 text-xs font-semibold disabled:cursor-not-allowed ${g.format === f ? "bg-ink text-bg" : "border border-line text-mute opacity-40"}`}>{f}</button>
           ))}
@@ -312,8 +316,8 @@ export default function Court({ ctx }: { ctx: GameCtx }) {
                   <rect x="0" y="0" width="360" height="520" fill="url(#courtLight)" />
                   {/* Depth fade — toggled by attribute, no CSS transition to conflict with the transform */}
                   <rect x="0" y="0" width="360" height="520" fill="url(#courtDepth)" opacity={on ? 1 : 0.25} />
-                  <text x="180" y="26" textAnchor="middle" fontSize="12" fontWeight="600" fill={TEAM.B}>TEAM B · {count("B")}/{F.n}</text>
-                  <text x="180" y="508" textAnchor="middle" fontSize="12" fontWeight="600" fill={TEAM.A}>TEAM A · {count("A")}/{F.n}</text>
+                  <text x="180" y="26" textAnchor="middle" fontSize="12" fontWeight="600" fill={TEAM.B}><T>{"TEAM B ·"}</T>{" "}{count("B")}/{F.n}</text>
+                  <text x="180" y="508" textAnchor="middle" fontSize="12" fontWeight="600" fill={TEAM.A}><T>{"TEAM A ·"}</T>{" "}{count("A")}/{F.n}</text>
                 </svg>
               </div>
 
@@ -378,7 +382,7 @@ export default function Court({ ctx }: { ctx: GameCtx }) {
             })
           )}
         </div>
-        {msg && <div role="status" className="pointer-events-none absolute inset-x-0 top-1 flex justify-center"><span className="rounded-full bg-surface/95 px-3 py-1 text-xs text-ink shadow">{msg}</span></div>}
+        {msg && <div role="status" className="pointer-events-none absolute inset-x-0 top-1 flex justify-center"><span className="rounded-full bg-surface/95 px-3 py-1 text-xs text-ink shadow"><T>{msg}</T></span></div>}
       </div>
 
       {canManage && !closed ? (
@@ -387,20 +391,20 @@ export default function Court({ ctx }: { ctx: GameCtx }) {
             {([["pick", "Pick position"], ["team", "Team formation"]] as const).map(([m, l]) => (
               <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`relative rounded-xl py-2 text-xs font-medium transition-colors ${mode === m ? "text-white" : "text-mute"}`}>
                 {mode === m && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-xl bg-brand" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                <span className="relative">{l}</span>
+                <span className="relative"><T>{l}</T></span>
               </button>
             ))}
           </div>
-          <button onClick={generate} disabled={members.length === 0} aria-label="Random teams" className="grid w-12 place-items-center rounded-2xl bg-brand text-white active:scale-95 disabled:opacity-50"><Dices size={20} /></button>
-          <button onClick={() => { void setCourt({}); say("Court cleared."); }} aria-label="Clear court" className="grid w-12 place-items-center rounded-2xl border border-line bg-surface active:scale-95"><Eraser size={18} /></button>
+          <button onClick={generate} disabled={members.length === 0} aria-label={tq("Random teams")} className="grid w-12 place-items-center rounded-2xl bg-brand text-white active:scale-95 disabled:opacity-50"><Dices size={20} /></button>
+          <button onClick={() => { void setCourt({}); say("Court cleared."); }} aria-label={tq("Clear court")} className="grid w-12 place-items-center rounded-2xl border border-line bg-surface active:scale-95"><Eraser size={18} /></button>
         </div>
       ) : <p className="mb-3 text-center text-xs text-mute">{closed ? "This game is closed." : "Tap an empty spot to take it. Tap your own spot to leave it."}</p>}
 
       <AnimatePresence>
         {target && (
           <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setTarget(null)}>
-            <motion.div role="dialog" aria-modal="true" aria-label="Choose a player" className="max-h-[75dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-4 md:rounded-3xl" initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} onClick={(e) => e.stopPropagation()}>
-              <h3 className="mb-3 font-semibold">Team {target[0]} · {labelOf(target)}</h3>
+            <motion.div role="dialog" aria-modal="true" aria-label={tq("Choose a player")} className="max-h-[75dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-4 md:rounded-3xl" initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }} onClick={(e) => e.stopPropagation()}>
+              <h3 className="mb-3 font-semibold">{tl("Team")}{" "}{target[0]} · {labelOf(target)}</h3>
               <ul className="space-y-1">
                 {members.map((p) => (
                   <li key={p.id} data-noreveal>
@@ -413,7 +417,7 @@ export default function Court({ ctx }: { ctx: GameCtx }) {
                 ))}
                 {court[target] && (
                   <li data-noreveal>
-                    <button onClick={() => { void place(target, null); setTarget(null); }} className="w-full rounded-xl border border-line p-2 text-sm">Free this spot</button>
+                    <button onClick={() => { void place(target, null); setTarget(null); }} className="w-full rounded-xl border border-line p-2 text-sm">{tl("Free this spot")}</button>
                   </li>
                 )}
               </ul>

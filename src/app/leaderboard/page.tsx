@@ -1,7 +1,10 @@
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitCompareArrows } from "lucide-react";
+import Podium from "@/components/Podium";
 import Avatar from "@/components/Avatar";
 import { Chips, SearchBar } from "@/components/SearchBar";
 import { HeadingSkeleton, PodiumSkeleton } from "@/components/Skeletons";
@@ -29,41 +32,36 @@ function Compare({ a, b }: { a: Player; b: Player }) {
 }
 
 export default function Leaderboard() {
+  const tq = useT();
+  const tl = useT();
+  const tz = useT();
   const { s } = useStore();
+  const [pos, setPos] = useState("All");
   const [cat, setCat] = useState(CATS[0]);
   const [search, setSearch] = useState(""), [role, setRole] = useState(""), [city, setCity] = useState("");
   const [pick, setPick] = useState<string[]>([]), [open, setOpen] = useState<string | null>(null);
-  const rank = useMemo(() => {
+  const ranked = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...(s?.players ?? [])].filter((p) => (!role || p.role === role) && (!city || p.city === city) && (!q || `${p.name} ${p.username ?? ""} ${p.nick}`.toLowerCase().includes(q))).sort((a, b) => cat.val(b) - cat.val(a));
   }, [s, search, role, city, cat]);
+  const rank = ranked.filter((p) => pos === "All" || p.role === pos);
   if (!s) return <div className="mx-auto max-w-2xl"><HeadingSkeleton /><div className="mt-4"><PodiumSkeleton /></div></div>;
   const cities = [...new Set(s.players.map((p) => p.city).filter((c): c is string => Boolean(c)))].sort();
   const cmp = pick.map((id) => s.players.find((p) => p.id === id)).filter((p): p is Player => Boolean(p));
   const toggle = (id: string) => setPick((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c.slice(-1), id]));
-  const podium = [1, 0, 2].filter((i) => rank[i]);
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Rankings</h1>
-      <p className="mb-3 text-sm text-mute">Search, filter and compare players. Tap a row for its performance, tick two players to compare them.</p>
-      <div className="mb-4 space-y-2"><SearchBar value={search} onChange={setSearch} placeholder="Search players…" />
-        <Chips label="Ranking" value={cat.id} onChange={(v) => setCat(CATS.find((c) => c.id === v) ?? CATS[0])} options={CATS.map((c): [string, string] => [c.id, c.label])} />
-        <Chips label="Role" value={role} onChange={setRole} options={[["", "All roles"], ["Setter", "Setter"], ["Outside Hitter", "Outside"], ["Opposite", "Opposite"], ["Middle Blocker", "Middle"], ["Libero", "Libero"], ["Flexible", "Flexible"]]} />
-        {cities.length > 1 && <Chips label="City" value={city} onChange={setCity} options={[["", "All cities"], ...cities.map((c): [string, string] => [c, c])]} />}</div>
+      <h1 className="text-2xl font-bold">{tz("Rankings")}</h1>
+      <p className="mb-3 text-sm text-mute"><T>{"Search, filter and compare players. Tap a row for its performance, tick two players to compare them."}</T></p>
+      <div className="mb-4 space-y-2"><SearchBar value={search} onChange={setSearch} placeholder={tl("Search players…")} />
+        <Chips label={tq("Ranking")} value={cat.id} onChange={(v) => setCat(CATS.find((c) => c.id === v) ?? CATS[0])} options={CATS.map((c): [string, string] => [c.id, c.label])} />
+        <Chips label={tq("Role")} value={role} onChange={setRole} options={[["", "All roles"], ["Setter", "Setter"], ["Outside Hitter", "Outside"], ["Opposite", "Opposite"], ["Middle Blocker", "Middle"], ["Libero", "Libero"], ["Flexible", "Flexible"]]} />
+        {cities.length > 1 && <Chips label={tq("City")} value={city} onChange={setCity} options={[["", "All cities"], ...cities.map((c): [string, string] => [c, c])]} />}</div>
       {cmp.length === 2 && <Compare a={cmp[0]} b={cmp[1]} />}
       {rank.length === 0 ? <p className="text-sm text-mute">{s.players.length === 0 ? "No players yet. Rankings appear as soon as someone joins." : "No players match your filters."}</p> : (<>
-        <div className="mb-5 grid grid-cols-3 items-end gap-2">{podium.map((i) => { const p = rank[i]; return (
-          <div key={p.id} className={cn(CARD, "flex flex-col items-center p-3 text-center")} style={{ minHeight: i === 0 ? 190 : i === 1 ? 160 : 140, borderColor: i === 0 ? "#ffd21f" : undefined }}>
-            <span className="mb-1 text-xl font-bold text-brand">{i + 1}</span><Avatar p={p} size={44} /><div className="mt-2 text-sm font-semibold">{p.name}</div><div className="text-lg font-bold">{cat.fmt(cat.val(p))}</div></div>); })}</div>
-        <ol className="space-y-2">{rank.slice(3).map((p, i) => (
-          <li key={p.id} className={cn(CARD, "overflow-hidden")}>
-            <div className="flex items-center gap-3 p-3">
-              <button onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id} className="flex flex-1 items-center gap-3 text-left"><span className="w-5 text-mute">{i + 4}</span><Avatar p={p} size={30} /><span className="flex-1 text-sm font-medium">{p.name}</span><span className="font-semibold">{cat.fmt(cat.val(p))}</span></button>
-              <button onClick={() => toggle(p.id)} aria-pressed={pick.includes(p.id)} aria-label={`Compare ${p.name}`} className={cn("grid size-8 place-items-center rounded-full border", pick.includes(p.id) ? "border-brand bg-brand text-white" : "border-line text-mute")}><GitCompareArrows size={14} /></button>
-            </div>
-            <AnimatePresence initial={false}>{open === p.id && <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden"><div className="grid grid-cols-3 gap-2 border-t border-line p-3 text-center text-xs">{METRICS.map(([k, f, fmt]) => <div key={k}><div className="text-base font-bold">{fmt(f(p))}</div><div className="text-mute">{k}</div></div>)}</div></motion.div>}</AnimatePresence>
-          </li>))}</ol>
-        {rank.slice(0, 3).length > 0 && <p className="mt-3 text-center text-xs text-mute">Tick the compare button on two players below the podium to compare.</p>}
+        <div role="tablist" className="mb-4 flex gap-2 overflow-x-auto pb-1">{["All", "Setter", "Outside Hitter", "Opposite", "Middle Blocker", "Libero", "Flexible"].map((r) => <button key={r} role="tab" aria-selected={pos === r} onClick={() => setPos(r)} className={`shrink-0 rounded-full border border-line px-4 py-2 text-xs font-semibold ${pos === r ? "bg-brand text-white" : ""}`}>{tl(r)}</button>)}</div>
+        <Podium rank={rank} fmt={(p) => cat.fmt(cat.val(p))} />
+        {rank.slice(0, 3).length > 0 && <p className="mt-3 text-center text-xs text-mute">{tl("Tick the compare button on two players below the podium to compare.")}</p>}
       </>)}
     </div>
   );

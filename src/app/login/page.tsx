@@ -1,4 +1,7 @@
 "use client";
+import T from "@/components/T";
+import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/useT";
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -11,6 +14,8 @@ import { PWAInstallModal } from "@/components/Pwa";
 import SignupFlow from "./SignupFlow";
 
 export default function Login() {
+  const tl = useT();
+  const t = useT();
   const { signIn } = useAuth();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [u, setU] = useState(""); const [p, setP] = useState(""); const [show, setShow] = useState(false);
@@ -28,10 +33,10 @@ export default function Login() {
   const field =
     "w-full rounded-2xl border border-line bg-bg py-3.5 pl-11 pr-4 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 md:text-sm";
   return (
-    <div className="grid min-h-dvh bg-bg lg:grid-cols-2">
+    <div data-auth className="grid h-dvh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg lg:grid-cols-2 lg:grid-rows-1">
       <PWAInstallModal />
 
-      <div className="relative h-70 lg:h-auto">
+      <div className="relative min-h-0 overflow-hidden">
         <Image src="/images/hero.jpeg" alt="" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[50%_60%]" />
 
         <div className="absolute inset-0 hidden dark:block bg-linear-to-t from-bg via-bg/50 to-bg/30" />
@@ -58,11 +63,11 @@ export default function Login() {
           <span className="text-sm text-mute">v2.0</span>
           </div>
           <h1 className="text-3xl font-bold leading-tight mt-2 lg:text-5xl">{BRAND.tagline}</h1>
-          <p className="mt-2 max-w-sm text-sm text-white/75">Your crew’s private court: plan games, claim your spot and keep score.</p>
-          <p className="mt-2 text-xs tracking-[0.3em] text-gold">繋がる　それが、バレーボール</p>
+          <p className="mt-2 max-w-sm text-sm text-white/75 [@media(max-height:800px)]:hidden">{tl("Your crew’s private court: plan games, claim your spot and keep score.")}</p>
+          <p className="mt-2 text-xs tracking-[0.3em] text-gold [@media(max-height:800px)]:hidden">繋がる　それが、バレーボール</p>
         </div>
       </div>
-      <div className="relative -mt-20 min-h-[70dvh] z-20 flex flex-col items-center justify-start pt-7 rounded-t-3xl bg-bg  shadow-2xl px-5 lg:mt-0 lg:rounded-none">
+      <div className="relative -mt-6 min-h-0 max-h-[85dvh] overflow-y-auto overscroll-contain lg:max-h-none z-20 flex flex-col items-center justify-start pt-7 rounded-t-3xl bg-bg  shadow-2xl px-5 lg:mt-0 lg:rounded-none">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-sm">
           <div className="relative mb-4 grid grid-cols-2 rounded-2xl bg-surface p-1 shadow-sm ring-1 ring-line" role="tablist">
             {([["in", "Log in"], ["up", "Sign up"]] as const).map(([m, l]) => (
@@ -75,12 +80,12 @@ export default function Login() {
           <p className="mb-3 text-sm text-mute">{mode === "in" ? "Log in to see who’s playing tonight." : "Four quick steps. No email needed."}</p>
           {mode === "up" ? <SignupFlow /> : (
             <form onSubmit={(e) => void submit(e)} className="space-y-3">
-              <label className="relative block"><span className="sr-only">Username</span><User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
-                <input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none" placeholder="Username" className={field} /></label>
-              <label className="relative block"><span className="sr-only">Password</span><Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
-                <input value={p} onChange={(e) => setP(e.target.value)} type={show ? "text" : "password"} autoComplete={mode === "in" ? "current-password" : "new-password"} placeholder="Password" className={`${field} pr-12`} />
+              <label className="relative block"><span className="sr-only">{t("Username")}</span><User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+                <Input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none" placeholder={t("Username")} className={field} /></label>
+              <label className="relative block"><span className="sr-only">{t("Password")}</span><Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+                <Input value={p} onChange={(e) => setP(e.target.value)} type={show ? "text" : "password"} autoComplete={mode === "in" ? "current-password" : "new-password"} placeholder={t("Password")} className={`${field} pr-12`} />
                 <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-mute hover:text-ink">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button></label>
-              <AnimatePresence>{err && <motion.p role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-500">{err}</motion.p>}</AnimatePresence>
+              <AnimatePresence>{err && <motion.p role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-500"><T>{err}</T></motion.p>}</AnimatePresence>
               <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition active:scale-[0.98] disabled:opacity-60">
                 {busy && <Loader2 size={18} className="animate-spin" />}{mode === "in" ? "Log in" : "Create account"}
               </button>

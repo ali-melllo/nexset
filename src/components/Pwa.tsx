@@ -1,5 +1,7 @@
 
 "use client";
+import T from "@/components/T";
+import { useT } from "@/lib/useT";
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -32,6 +34,7 @@ const STORAGE_KEY = "volleyball-crew-pwa-prompt-seen";
 type Platform = "ios" | "android";
 
 export function PWAInstallModal() {
+  const tl = useT();
     const { canInstall, install, installed, isIOS, isAndroid } = usePwaInstall();
     const [open, setOpen] = useState(false);
     const [installing, setInstalling] = useState(false);
@@ -79,12 +82,11 @@ export function PWAInstallModal() {
 
                         <div className="relative flex flex-col gap-2 text-left">
                             <div className="text-xl font-bold tracking-tight text-white">
-                                Take the crew everywhere!
+                                {tl("Take the crew everywhere!")}
                             </div>
 
                             <div className="text-xs flex items-center text-white/85">
-                                Install Volleyball Crew on your phone for instant
-                                access to games, players, and everything.
+                                {tl("Install Volleyball Crew on your phone for instant access to games, players, and everything.")}
                                 <Image
                                     alt={"volleyball"}
                                     src={"/icons/icon-512.png"}
@@ -103,35 +105,35 @@ export function PWAInstallModal() {
                         {platform === "ios" ? (
                             <>
                                 <p className="text-sm font-semibold">
-                                    Add to your iPhone home screen
+                                    {tl("Add to your iPhone home screen")}
                                 </p>
 
                                 <div className="space-y-4">
                                     <Instruction
                                         icon={<Share />}
                                         number="01"
-                                        title="Tap the Share button"
+                                        title={tl("Tap the Share button")}
                                         description="At the bottom of Safari."
                                     />
 
                                     <Instruction
                                         icon={<PlusSquare />}
                                         number="02"
-                                        title="Select Add to Home Screen"
+                                        title={tl("Select Add to Home Screen")}
                                         description="Scroll through the Share menu if necessary."
                                     />
 
                                     <Instruction
                                         icon={<CheckCircle2 />}
                                         number="03"
-                                        title="Tap Add"
+                                        title={tl("Tap Add")}
                                         description="Find Volleyball Crew on your home screen."
                                     />
                                 </div>
 
                                 <div className="rounded-xl bg-muted/50 p-3">
                                     <p className="text-xs text-gray-500 leading-5 text-muted-foreground">
-                                        Make sure you're opening this website in Safari
+                                        Make sure you&apos;re opening this website in Safari
                                         to follow these installation instructions.
                                     </p>
                                 </div>
@@ -139,7 +141,7 @@ export function PWAInstallModal() {
                         ) : (
                             <>
                                 <p className="text-sm font-semibold">
-                                    Install the app
+                                    {tl("Install the app")}
                                 </p>
 
                                 {installPrompt ? (
@@ -150,10 +152,10 @@ export function PWAInstallModal() {
 
                                         <div className="min-w-0">
                                             <p className="text-sm font-medium">
-                                                Ready to install
+                                                {tl("Ready to install")}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                Add the app directly to your device.
+                                                {tl("Add the app directly to your device.")}
                                             </p>
                                         </div>
                                     </div>
@@ -162,21 +164,21 @@ export function PWAInstallModal() {
                                         <Instruction
                                             icon={<MoreVertical />}
                                             number="01"
-                                            title="Open your browser menu"
+                                            title={tl("Open your browser menu")}
                                             description="Tap the three-dot menu in Chrome."
                                         />
 
                                         <Instruction
                                             icon={<Download />}
                                             number="02"
-                                            title="Select Install app"
+                                            title={tl("Select Install app")}
                                             description="Or choose Add to Home screen."
                                         />
 
                                         <Instruction
                                             icon={<CheckCircle2 />}
                                             number="03"
-                                            title="Confirm installation"
+                                            title={tl("Confirm installation")}
                                             description="Your app will appear on your home screen."
                                         />
                                     </div>
@@ -201,7 +203,7 @@ export function PWAInstallModal() {
                                 onClick={closeModal}
                                 className="h-11 bg-brand w-10/12 mx-auto mb-5 rounded-xl border-0"
                             >
-                                Maybe later
+                                {tl("Maybe later")}
                             </AlertDialogCancel>
                         </AlertDialogFooter>
 
@@ -231,7 +233,7 @@ function Instruction({
             </div>
 
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{title}</p>
+                <p className="text-sm font-medium"><T>{title}</T></p>
                 <p className="text-xs text-muted-foreground">
                     {description}
                 </p>

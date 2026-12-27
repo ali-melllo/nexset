@@ -4,6 +4,10 @@ export interface Format { n: number; label: string; pos: Pos[] }
 
 // Coordinates are for Team A (bottom half). Team B is mirrored. Add a format by adding one entry here.
 export const FORMATS = {
+  "2v2": { n: 2, label: "2 vs 2 beach", pos: [
+    { id: 1, label: "Blocker", short: "BL", x: 120, y: 297 },
+    { id: 2, label: "Defender", short: "DF", x: 240, y: 410 },
+  ] },
   "3v3": { n: 3, label: "3 vs 3", pos: [
     { id: 1, label: "Left Front", short: "LF", x: 95, y: 297 },
     { id: 2, label: "Right Front", short: "RF", x: 265, y: 297 },

@@ -160,6 +160,7 @@ function AlertDialogCancel({
   size = "default",
   ...props
 }: AlertDialogPrimitive.Close.Props &
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Pick<React.ComponentProps<typeof Button>, any>) {
   return (
     <AlertDialogPrimitive.Close

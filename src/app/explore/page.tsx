@@ -1,64 +1,44 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { AnimatedList } from "@/components/ui/animated-list";
-import InstallButton from "@/components/InstallButton";
+import { motion } from "framer-motion";
 import { useChat } from "@/components/Chat";
+import InstallButton from "@/components/InstallButton";
+import Media from "@/components/Media";
 import { EXPLORE } from "@/config/explore";
-import { CARD } from "@/lib/ui";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import ExploreCards from "@/components/ExploreCards";
+import { useT } from "@/lib/useT";
 
+// Responsive 3D grid: every destination is visible at once, the first one is featured.
 export default function Explore() {
-  const router = useRouter();
-  const chat = useChat();
-  const [active, setActive] = useState(0);
-  const n = EXPLORE.length;
-  const cur = EXPLORE[active];
-  const open = (i: number) => { const it = EXPLORE[i]; if (it.action === "chat") chat.open(); else if (!it.soon) router.push(it.href); };
+  const t = useT(), chat = useChat();
   return (
-    <div className="mx-auto w-full  overflow-x-hidden">
-      <h1 className="text-2xl font-bold">Explore</h1>
-      <p className="my-2 text-xs text-mute">Everything the crew has to offer. Swipe the cards, tap the front one to open it.</p>
-      <motion.div className="relative mx-auto h-72 max-w-md select-none perspective-[1100px]" style={{ touchAction: "pan-y" }}
-        onPanEnd={(_, i) => { if (i.offset.x < -40) setActive((a) => Math.min(n - 1, a + 1)); else if (i.offset.x > 40) setActive((a) => Math.max(0, a - 1)); }}>
+    <div className="mx-auto w-full max-w-6xl">
+      <h1 className="text-2xl font-bold">{t("Explore")}</h1>
+      <p className="mb-4 mt-1 text-sm text-mute">{t("Everything in one place.")}</p>
+      <div className="grid auto-rows-[9.5rem] grid-cols-2 gap-3 [perspective:1000px] md:grid-cols-3 lg:auto-rows-[12rem] xl:grid-cols-4">
         {EXPLORE.map((it, i) => {
-          const o = i - active, abs = Math.abs(o), Icon = it.Icon;
+          const face = (<>
+            <Media src={it.image} alt="" loading={i < 3 ? "eager" : "lazy"} className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-110" />
+            <span className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
+            <span className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/20" />
+            <span className="absolute start-3 top-3 grid size-9 place-items-center rounded-2xl text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${it.from}, ${it.to})` }}><it.Icon size={18} /></span>
+            {it.soon ? <span className="absolute end-3 top-3 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white">{t("Soon")}</span> : <ArrowUpRight size={18} className="absolute end-3 top-3 text-white" />}
+            <span className="absolute inset-x-0 bottom-0 p-3 text-start text-white">
+              <b className="block truncate text-base lg:text-lg">{t(it.title)}</b>
+              <span className="line-clamp-2 text-xs text-white/80">{t(it.blurb)}</span>
+            </span>
+          </>);
+          const card = "group relative block size-full overflow-hidden rounded-3xl shadow-xl";
           return (
-            <motion.button key={it.id} onClick={() => (o === 0 ? open(i) : setActive(i))} aria-label={`${it.title}${it.soon ? ", coming soon" : ""}`}
-              className="absolute left-1/2 top-4 -ml-22 flex gap-2 bg-bg [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] h-60 w-44 flex-col justify-between rounded-2xl text-left text-white shadow-2xl "
-              style={{ zIndex: 50 - abs, pointerEvents: abs > 3 ? "none" : "auto" }}
-              animate={{ x: o * 54, rotateY: Math.max(-62, Math.min(62, -o * 38)), z: -abs * 70, scale: 1 - abs * 0.04 }}
-              transition={{ type: "spring", stiffness: 260, damping: 28 }}>
-              <div className="size-full relative flex">
-                <Image
-                  alt={"volleyball"}
-                  src={it.image}
-                  height={500}
-                  width={500}
-                  className="size-full h-40 object-cover rounded-t-2xl absolute top-0"
-                />
-
-                <div className="absolute h-40 inset-0 bg-linear-to-t rounded-t-2xl from-bg via-bg/70 to-transparent" />
-
-              </div>
-
-              <div className="flex flex-col justify-center h-3/6">
-                <span className=" mx-3 mb-3"><span className="block text-lg font-bold leading-tight">{it.title}</span><span className="mt-1 block text-xs text-white/80">{it.blurb}</span></span>
-              </div>
-
-              {it.soon && <span className="absolute mx-3 right-3 top-3 rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-semibold uppercase">Soon</span>}
-            </motion.button>
+            <motion.div key={it.id} initial={{ opacity: 0, rotateX: 25, y: 30 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ delay: i * 0.05 }} className={i === 0 ? "col-span-2" : ""}>
+              {it.action === "chat" ? <button type="button" data-tilt onClick={chat.open} className={card}>{face}</button>
+                : it.soon ? <div className={card}>{face}</div>
+                : <Link data-tilt href={it.href} className={card}>{face}</Link>}
+            </motion.div>
           );
         })}
-      </motion.div>
-
-     <ExploreCards/>
-      <InstallButton className="mt-6 w-full" />
+      </div>
+      <div className="mt-5"><InstallButton /></div>
     </div>
   );
 }

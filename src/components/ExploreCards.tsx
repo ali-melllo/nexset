@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/useT";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -9,6 +10,7 @@ import { AnimatedList } from "./ui/animated-list";
 import { useChat } from "./Chat";
 
 export default function ExploreCards() {
+  const tz = useT();
   const chat = useChat();
 
   return (
@@ -53,7 +55,7 @@ export default function ExploreCards() {
               </div>
               {it.soon ? (
                 <span className="shrink-0 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/90">
-                  Soon
+                  {tz("Soon")}
                 </span>
               ) : (
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur-sm transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
