@@ -79,7 +79,7 @@ function Inner({ children }: { children: React.ReactNode }) {
             width={500}
             className="h-10 w-22"
           />
-          <span className="text-[10px] font-thin text-gray-500">v2.0</span>
+          <span className="text-[10px] font-thin text-gray-500">Beta</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="md:hidden">

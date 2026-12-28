@@ -179,7 +179,7 @@ export default function Page() {
 
       <div className="flex min-w-0 text-center flex-col gap-1 px-5 pt- md:px-10 md:pt-10">
         <AnimatedShinyText id="hero-title" className="max-w-xl text-balance text-2xl font-extrabold leading-tight md:text-6xl">{BRAND.tagline}</AnimatedShinyText>
-        <TypingAnimation className="px-8 min-h-10 text-pretty text-xs text-mute md:text-sm">{t("Pick your days, claim your spot on the court and keep the night games going")}</TypingAnimation>
+        <TypingAnimation className="px-10 min-h-10 text-pretty text-xs text-mute md:text-sm">{t("Pick your days, claim your spot on the court and keep the night games going")}</TypingAnimation>
       </div>
 
       <div className="md:pb-8">
