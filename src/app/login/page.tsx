@@ -53,14 +53,14 @@ export default function Login() {
               className="size-12 rounded-full"
             />
             <Image
-            alt={"volleyball"}
-            src={"/icons/typo.webp"}
-            height={500}
-            width={500}
-            className="h-10 w-22"
-          />
+              alt={"volleyball"}
+              src={"/icons/typo.webp"}
+              height={500}
+              width={500}
+              className="h-10 w-22"
+            />
 
-          <span className="text-sm text-mute">v2.0</span>
+            <span className="text-sm text-mute">Beta</span>
           </div>
           <h1 className="text-3xl font-bold leading-tight mt-2 lg:text-5xl">{BRAND.tagline}</h1>
           <p className="mt-2 max-w-sm text-sm text-white/75 [@media(max-height:800px)]:hidden">{tl("Your crew’s private court: plan games, claim your spot and keep score.")}</p>
