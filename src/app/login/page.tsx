@@ -37,10 +37,10 @@ export default function Login() {
       <PWAInstallModal />
 
       <div className="relative min-h-0 overflow-hidden">
-        <Image src="/images/hero.jpeg" alt="" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[50%_60%]" />
+        <Image src="/images/heroo.jpg" alt="" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[50%_60%]" />
 
         <div className="absolute inset-0 hidden dark:block bg-linear-to-t from-bg via-bg/50 to-bg/30" />
-        <div className="absolute inset-x-0 top-0 bg-linear-to-b h-40 from-bg via-bg/30 dark:via-bg/50 to-transparent dark:to-bg/30" />
+        <div className="absolute inset-x-0 top-0 bg-linear-to-b h-40 from-bg via-bg/30 dark:via-bg/70 to-transparent " />
 
 
         <div className="relative flex h-full flex-col p-6 text-white z-20 lg:p-12">
