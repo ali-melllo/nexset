@@ -33,7 +33,7 @@ export default function Login() {
   const field =
     "w-full rounded-2xl border border-line bg-bg py-3.5 pl-11 pr-4 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 md:text-sm";
   return (
-    <div data-auth className="grid h-dvh grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg lg:grid-cols-2 lg:grid-rows-1">
+    <div data-auth className="grid h-dvh pb-5 grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-bg lg:grid-cols-2 lg:grid-rows-1">
       <PWAInstallModal />
 
       <div className="relative min-h-0 overflow-hidden">
